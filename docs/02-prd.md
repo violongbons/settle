@@ -1,0 +1,136 @@
+# Product Requirements Document
+
+## 1. Overview
+
+**Settle** is a shared household ledger and chore rotation dashboard for roommates. It replaces the "who owes who," "whose turn is it," and "oops, we forgot this bill" conversations with documented, transparent splits and records everyone in the household can see.
+
+Settle is part expense tracker, part task manager, and part reference guide for everyone in an established household group. It is a system of record and coordination — it does not move money itself; it tracks who owes what and lets people mark debts settled outside the app (cash, Venmo, etc.).
+
+## 2. Problem & Job to Be Done
+
+**Job story:** When I need to divide financial and household responsibilities between multiple housemates, I want a clear line of communication and documentation so my roommates and I can all share equal (or equitable) amounts of time and money.
+
+Today, households handle this with a mix of group chats and shared notes, which loses history, buries decisions, and puts the burden on whoever remembers to keep track. Settle centralizes that record so it's visible, dated, and not dependent on one person's memory.
+
+## 3. Target Users
+
+- **Primary:** Groups of 2–5 roommates splitting rent, utilities, groceries, or household chores who want to avoid miscommunication and awkward "whose turn is it" / "I did it last time" conversations.
+- **Secondary:** Individuals tracking their own expenses and chores, groups traveling together, other long-term shared-housing situations, or anyone currently running their household through a group chat plus a shared notes app.
+
+## 4. Research Insights
+
+Source: W03 interview (`docs/research/Interview`).
+
+- **Effort scales with relationship and commitment, not features.** The interviewee (living alone, previously with one roommate) said they'd invest in personalizing a system only if they expected to use it long-term and with people they were close to. With strangers or short-term arrangements, they'd rather just talk it out.
+  - **Implication:** Settle needs a low-effort default path for casual/skeptical users *and* a deeper customization path for the "household lead" who's willing to set things up properly. Neither can be the only option.
+- **"Equal" and "equitable" are not the same, and the right answer depends on the group.** The interviewee was explicit that splits shouldn't always be forced equal.
+  - **Implication:** Equal-split needs to be the default (so the app is usable immediately), but exceptions per person/category must be first-class, not a workaround.
+
+These two takeaways directly motivate the "quick start with defaults" and "category-specific exemptions" requirements in Section 7, and they're also the basis for the concept brief's open question below.
+
+## 5. Goals & Success Criteria
+
+Settle is working if:
+
+- A household can go from "nothing set up" to "logging real expenses and chores" in one sitting, using defaults, without a setup wizard blocking them.
+- A household that wants exceptions (someone's exempt from groceries, a non-equal split, a fixed chore assignment) can express that without breaking the shared record for everyone else.
+- At any point, any member can answer "who owes who, how much, and why" and "whose turn is it and did they do it" without asking another roommate.
+- A household still has accurate, trusted balances and chore history after 3+ months of real use — i.e., people keep the data current instead of it drifting stale and being abandoned (this is the concept brief's stated biggest risk; see Section 8).
+- When someone moves out or the household settles up, there's a documented final balance that both sides trust as accurate, instead of a disputed guess.
+
+These are qualitative success signals, not measured KPIs — there's no usage data yet to set numeric targets against. Once the app has real users, these should be replaced with measurable adoption/retention numbers.
+
+## 6. Scope
+
+### 6.1 In scope for v1 (MVP)
+
+Prioritized around the core loop: set up a household → log/split expenses with exceptions → track chores on a rotation → get reminded about bills → settle up. This is a recommended cut based on what the concept brief calls out as the primary pitch (expenses + rotating duties); it should be confirmed with the user before implementation starts.
+
+| # | Feature | Backlog story |
+| --- | --- | --- |
+| 1 | Household setup & conventions (members, default equal split, roles) | Story 10 |
+| 2 | Quick start with defaults (no setup wizard blocking core use) | Story 1 |
+| 3 | Category-specific expense exemptions | Story 3 |
+| 4 | Settlement summary (move-out / settle-up balances) | Story 4 |
+| 5 | Responsibility tracker with rotation | Story 7 |
+| 6 | Bills & subscriptions tracking with reminders | Story 6 |
+
+### 6.2 Proposed for later (v1.1+)
+
+These extend Settle beyond the core expense/chore loop into general household coordination. They're valuable but not required to prove the core job-to-be-done, and some (chat) directly touch the concept brief's open question about whether they're additive or just a worse group chat.
+
+| # | Feature | Backlog story |
+| --- | --- | --- |
+| 7 | Advanced customization controls | Story 2 |
+| 8 | Household chat & communication | Story 5 |
+| 9 | Lease & documents hub | Story 8 |
+| 10 | Unified household calendar | Story 9 |
+
+### 6.3 Non-goals
+
+- **Settle does not process payments.** It tracks and documents who owes what; settling up happens outside the app (cash, Venmo, Zelle, etc.), and users mark it as settled in Settle.
+- Settle is not a replacement for a lease or legal document itself — the documents hub (Story 8, v1.1+) stores references and info, not a legal source of truth.
+
+## 7. Feature Requirements
+
+Full acceptance criteria for each story live in `docs/backlog.md`; this section summarizes intent and calls out anything the PRD adds or clarifies. If a future request contradicts what's below, that's a signal to revisit this doc, not to guess.
+
+### 7.1 Household Setup & Conventions (Story 10)
+Creating a household defaults to equal expense sharing and two roles (Admin, Member) so it's usable immediately. Deeper convention setup (per-category defaults, opt-outs, custom roles) is optional and separate from basic setup — a household can skip it entirely and rely on defaults.
+
+### 7.2 Quick Start with Default Settings (Story 1)
+First launch must not gate core actions (create household, invite members, log an expense, log a chore) behind a multi-step wizard. Configuration is available, never required, on day one.
+
+### 7.3 Category-Specific Expense Exemptions (Story 3)
+Any shared expense category (groceries, utilities, etc.) can have per-person exemptions. Exempting someone from one category (e.g., groceries) has no effect on their obligation in other categories (e.g., utilities), and the split among remaining members recalculates automatically.
+
+### 7.4 Settlement Summary (Story 4)
+On request, Settle produces a net-balance summary per person ("Person A owes Person B $247") from the household's expense and exemption history. Balances within a small threshold (e.g., $5) can be flagged as forgivable rather than requiring exact settlement. A household with too little history (< 3 months) should be warned rather than shown a misleadingly precise number.
+
+### 7.5 Responsibility Tracker with Rotation (Story 7)
+Shows the current rotation order, who completed the last cycle, and whose turn it is now. Marking a task complete advances rotation automatically and notifies the next person; optional notes/photos can be attached as proof. Non-rotating (fixed) duties are supported as a distinct assignment type that still tracks completion but doesn't auto-advance. A task can't be marked complete ahead of its due date.
+
+### 7.6 Bills & Subscriptions Tracking (Story 6)
+Recurring bills/subscriptions are listed by due date with an assigned owner and a cost split. Reminders (e.g., 1 week / 1 day before) trigger notifications and can be snoozed. One-time expenses are distinguished from recurring ones and don't generate future reminders. Overdue bills stay visible, marked overdue rather than disappearing.
+
+### 7.7 Advanced Customization Controls (v1.1+, Story 2)
+A separate "Advanced Settings" area for households/users who want to tailor behavior beyond the defaults. Kept out of basic Settings so casual users aren't confronted with it (directly reflects the interview takeaway that effort should be optional, not assumed).
+
+### 7.8 Household Chat & Communication (v1.1+, Story 5)
+A household-scoped message space (group messages, pinned messages, images, polls, DMs) separate from members' personal group chat, with per-user notification controls. Given the concept brief's open question about whether this out-competes an existing group chat, this should be validated with users before/while building it rather than assumed to be wanted.
+
+### 7.9 Lease & Documents Hub (v1.1+, Story 8)
+Central, access-controlled storage for lease dates, landlord/maintenance contacts, and shared logins. Sensitive entries can be restricted so non-members (or lower-permission roles) see that something exists without seeing its value. Role determines view-only vs. edit access.
+
+### 7.10 Unified Household Calendar (v1.1+, Story 9)
+Aggregates bill due dates, chore rotations, and custom household events into one color-coded, filterable calendar, with hover detail and per-event notification preferences. This depends on the underlying features (bills, chores) already existing, which is why it's sequenced after them.
+
+## 8. Open Questions & Risks
+
+Carried over from the concept brief, unresolved:
+
+- **Adoption risk:** one person may set Settle up out of enthusiasm, while the rest of the household doesn't keep it current — at which point it's worse than the text-thread-plus-notes-app status quo it's meant to replace. Nothing in the current scope directly solves this; it should stay a lens for reviewing every feature ("does this reduce the burden of staying current, or add to it?").
+- **Equal vs. equitable:** the app defaults to equal splits, but the interview and the concept brief both flag that equal isn't always the right model for people who are close with their roommates. Exemptions (Story 3) are the current answer; whether that's sufficient (vs., say, weighted splits) is untested.
+- **Chat redundancy:** does in-app chat (Story 5) meaningfully beat the group chat households already have, or does it just fragment the conversation? Flagged in scope (7.8) as needing validation, not assumed.
+
+## 9. Cross-Cutting Requirements
+
+Per project conventions (`CLAUDE.md`):
+
+- **Every feature needs an explicit empty state** (e.g., no expenses logged yet, no chores set up yet, no bills added) **and an explicit error state** (e.g., failed calculation, sync failure, invalid exemption). These aren't optional polish — a feature isn't done without both.
+- No new dependency should be added without a stated reason.
+
+## Appendix: Evidence Index
+
+| Story | Evidence |
+| --- | --- |
+| 1. Quick Start with Defaults | W03 interview |
+| 2. Advanced Customization | W03 interview |
+| 3. Category-Specific Exemptions | Personal preference, W03 interview |
+| 4. Settlement Summary | Observed behavior |
+| 5. Household Chat | Observed behavior, W03 interview |
+| 6. Bills & Subscriptions | Interview with own roommates |
+| 7. Responsibility Tracker | Observed in own household |
+| 8. Lease & Documents Hub | W03 interview |
+| 9. Unified Calendar | Derived from other stories |
+| 10. Household Setup & Conventions | Derived from other stories, W03 interview |
