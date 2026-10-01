@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle — Responsibilities</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .rotation-track { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 2px; }
+  .rotation-stop { display: flex; align-items: center; gap: 10px; }
+  .rotation-stop .name {
+    border: 1.5px solid var(--brass-line);
+    border-radius: var(--radius);
+    padding: 7px 14px;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+  }
+  .rotation-stop .name.current {
+    border-color: var(--door);
+    color: var(--door);
+    font-weight: 600;
+    background: var(--door-soft);
+  }
+  .arrow { color: var(--ink-faint); }
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 760px) { .states { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <span class="wordmark">Settle</span>
+    <span class="house-name">Maple Street House</span>
+    <div class="directory">
+      <div class="directory-label">Household</div>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="finance.html">Finance</a>
+      <a class="nav-link active" href="responsibilities.html">Responsibilities</a>
+      <a class="nav-link" href="calendar.html">Calendar</a>
+      <a class="nav-link" href="chat.html">Chat</a>
+      <a class="nav-link" href="documents.html">Documents</a>
+      <div class="directory-label">Settings</div>
+      <a class="nav-link" href="household-conventions.html">Household Conventions</a>
+      <a class="nav-link" href="advanced-settings.html">Advanced Settings</a>
+    </div>
+    <a class="nav-foot-link" href="quick-start.html">+ Start a new household</a>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Responsibilities</h1>
+      <span class="role-pill">You · Admin</span>
+    </div>
+    <p class="page-sub">Rotating chores and fixed duties, with who's up next and what's already been done.</p>
+
+    <p class="section-head">DISHES — ROTATING</p>
+    <div class="card">
+      <div class="rotation-track">
+        <span class="rotation-stop"><span class="name">Priya</span></span>
+        <span class="arrow">→</span>
+        <span class="rotation-stop"><span class="name current">Devon</span></span>
+        <span class="arrow">→</span>
+        <span class="rotation-stop"><span class="name">You</span></span>
+        <span class="arrow">→</span>
+        <span class="rotation-stop"><span class="name">Priya again</span></span>
+      </div>
+      <p class="row-meta" style="margin-top:10px;">Priya completed the last cycle on Sept 24. Devon is up now, due Friday, Oct 3.</p>
+      <div style="margin-top:16px; display:flex; align-items:center; gap:12px;">
+        <span class="btn btn-primary is-disabled">Mark complete</span>
+        <span class="help-text" style="margin-top:0;">Available starting Oct 3 — can't be marked done ahead of the due date.</span>
+      </div>
+    </div>
+
+    <p class="section-head">FIXED DUTIES</p>
+    <div class="card">
+      <div class="row-list">
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">Take out recycling <span class="badge neutral" style="margin-left:8px;">Fixed — assigned to You</span></div>
+            <div class="row-meta">Doesn't rotate. Last done Sept 29.</div>
+          </div>
+          <span class="btn btn-ghost btn-small">Mark complete</span>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">Water the plants <span class="badge neutral" style="margin-left:8px;">Fixed — assigned to Priya</span></div>
+            <div class="row-meta">Doesn't rotate. Last done Sept 30.</div>
+          </div>
+          <span class="btn btn-ghost btn-small">Mark complete</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-head">COMPLETION HISTORY</p>
+    <div class="card">
+      <div class="row-list">
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">Priya — Dishes</div>
+            <div class="row-meta">Sept 24, with a note: "swapped with Devon this week"</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">You — Dishes</div>
+            <div class="row-meta">Sept 17, with a photo attached</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="states">
+      <div class="state-panel empty">
+        <span class="state-label">EMPTY STATE</span>
+        No responsibilities set up yet. Add a chore to start a rotation, or a fixed duty for something that always lands on the same person.
+      </div>
+      <div class="state-panel error">
+        <span class="state-label">ERROR STATE</span>
+        Dishes isn't due until Oct 3 — it can't be marked complete before then.
+      </div>
+    </div>
+
+    <div class="proto-footer">
+      <div class="proto-label">Prototype navigation</div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="household-conventions.html">Household Conventions</a>
+        <a href="finance.html">Finance</a>
+        <a href="responsibilities.html" class="current">Responsibilities</a>
+        <a href="advanced-settings.html">Advanced Settings</a>
+        <a href="chat.html">Chat</a>
+        <a href="documents.html">Documents</a>
+        <a href="calendar.html">Calendar</a>
+      </nav>
+    </div>
+  </main>
+</div>
+</body>
+</html>

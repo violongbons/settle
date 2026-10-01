@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle — Finance</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 760px) { .states { grid-template-columns: 1fr; } }
+  .exempt-row { opacity: 0.6; }
+  .balance-big {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-weight: 600;
+    font-size: clamp(30px, 5vw, 44px);
+    margin-bottom: 4px;
+  }
+  .balance-line { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--brass-line); }
+  .balance-line:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <span class="wordmark">Settle</span>
+    <span class="house-name">Maple Street House</span>
+    <div class="directory">
+      <div class="directory-label">Household</div>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link active" href="finance.html">Finance</a>
+      <a class="nav-link" href="responsibilities.html">Responsibilities</a>
+      <a class="nav-link" href="calendar.html">Calendar</a>
+      <a class="nav-link" href="chat.html">Chat</a>
+      <a class="nav-link" href="documents.html">Documents</a>
+      <div class="directory-label">Settings</div>
+      <a class="nav-link" href="household-conventions.html">Household Conventions</a>
+      <a class="nav-link" href="advanced-settings.html">Advanced Settings</a>
+    </div>
+    <a class="nav-foot-link" href="quick-start.html">+ Start a new household</a>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Finance</h1>
+      <span class="role-pill">You · Admin</span>
+    </div>
+    <p class="page-sub">Shared expenses, who owes who, and the bills on deck — all in one ledger.</p>
+
+    <div class="tabs">
+      <input type="radio" name="finance-tabs" id="tab-1" checked>
+      <input type="radio" name="finance-tabs" id="tab-2">
+      <input type="radio" name="finance-tabs" id="tab-3">
+      <div class="tab-bar">
+        <label for="tab-1">Expenses</label>
+        <label for="tab-2">Settlement</label>
+        <label for="tab-3">Bills</label>
+      </div>
+
+      <div class="tab-panels">
+
+        <!-- ================= EXPENSES (Story 3) ================= -->
+        <div class="tab-panel panel-1">
+          <p class="help-text" style="margin-bottom:16px;">Exempting someone from a category only affects that category — their split in everything else stays the same, and the remaining split recalculates on its own.</p>
+
+          <div class="card">
+            <div class="row-list">
+              <div class="row">
+                <div class="row-main">
+                  <div class="row-title">Rent</div>
+                  <div class="row-meta">Split evenly between You, Priya, Devon — $600.00 each</div>
+                </div>
+                <span class="badge neutral">No exemptions</span>
+              </div>
+              <div class="row">
+                <div class="row-main">
+                  <div class="row-title">Groceries</div>
+                  <div class="row-meta">Split between You, Priya — $43.20 each</div>
+                </div>
+                <span class="badge warn">Devon exempt</span>
+              </div>
+              <div class="row">
+                <div class="row-main">
+                  <div class="row-title">Streaming</div>
+                  <div class="row-meta">Split between Priya, Devon — $7.50 each</div>
+                </div>
+                <span class="badge warn">You exempt</span>
+              </div>
+              <div class="row exempt-row">
+                <div class="row-main">
+                  <div class="row-title">Internet</div>
+                  <div class="row-meta">Split evenly between You, Priya, Devon — $21.33 each</div>
+                </div>
+                <span class="badge neutral">No exemptions</span>
+              </div>
+            </div>
+            <div style="margin-top:16px;"><span class="btn btn-ghost btn-small">+ Log an expense</span></div>
+          </div>
+
+          <div class="states">
+            <div class="state-panel empty">
+              <span class="state-label">EMPTY STATE</span>
+              No shared expense categories yet. Add one — like groceries or rent — to start splitting costs.
+            </div>
+            <div class="state-panel error">
+              <span class="state-label">ERROR STATE</span>
+              Can't exempt the last person in Internet. At least one member has to stay in a category for it to split.
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= SETTLEMENT (Story 4) ================= -->
+        <div class="tab-panel panel-2">
+          <div class="card">
+            <p class="row-meta" style="margin-bottom:14px;">Based on 4 months of shared expenses and exemptions.</p>
+            <div class="balance-line">
+              <div>
+                <div class="row-title">Devon owes You</div>
+                <div class="row-meta">Mostly rent and internet since May</div>
+              </div>
+              <div class="balance-big">$92.00</div>
+            </div>
+            <div class="balance-line">
+              <div>
+                <div class="row-title">Priya owes You</div>
+                <div class="row-meta">Small enough to forgive</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="balance-big" style="font-size:22px;">$3.20</div>
+                <span class="badge ok">Forgivable</span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:16px;"><span class="btn btn-primary">Generate settlement summary</span></div>
+
+          <div class="states">
+            <div class="state-panel empty">
+              <span class="state-label">WARNING STATE — NOT ENOUGH HISTORY</span>
+              Maple Street House only has 6 weeks of shared expenses. A settlement summary needs at least 3 months to be trustworthy — balances shown would be a rough guess, not a final number.
+            </div>
+            <div class="state-panel error">
+              <span class="state-label">ERROR STATE</span>
+              Couldn't calculate a settlement. "Couch (Sept 12)" is missing a split — fix that expense and try again.
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= BILLS (Story 6) ================= -->
+        <div class="tab-panel panel-3">
+          <div class="card">
+            <div class="row-list">
+              <div class="row">
+                <div class="row-main">
+                  <div class="row-title">Internet</div>
+                  <div class="row-meta">Recurring · assigned to You · split evenly</div>
+                </div>
+                <span class="badge warn">Due in 4 days</span>
+                <div class="row-amount">$64.00</div>
+              </div>
+              <div class="row">
+                <div class="row-main">
+                  <div class="row-title">Rent</div>
+                  <div class="row-meta">Recurring · assigned to Priya · split evenly</div>
+                </div>
+                <span class="badge neutral">Due Nov 1</span>
+                <div class="row-amount">$1,800</div>
+              </div>
+              <div class="row">
+                <div class="row-main">
+                  <div class="row-title">Streaming bundle</div>
+                  <div class="row-meta">Recurring · assigned to Devon · 2 of 3 people</div>
+                </div>
+                <span class="badge crit">3 days overdue</span>
+                <div class="row-amount">$15.00</div>
+              </div>
+              <div class="row">
+                <div class="row-main">
+                  <div class="row-title">New couch</div>
+                  <div class="row-meta">One-time · split evenly · no reminders</div>
+                </div>
+                <span class="badge neutral">Paid Sept 12</span>
+                <div class="row-amount">$340.00</div>
+              </div>
+            </div>
+            <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+              <span class="btn btn-ghost btn-small">+ Add a bill</span>
+              <span class="btn btn-ghost btn-small">Snooze reminder</span>
+            </div>
+          </div>
+
+          <div class="states">
+            <div class="state-panel empty">
+              <span class="state-label">EMPTY STATE</span>
+              No bills added yet. Add rent or utilities to start tracking due dates and reminders.
+            </div>
+            <div class="state-panel error">
+              <span class="state-label">ERROR STATE</span>
+              Reminder couldn't be saved — pick at least one reminder time before the due date.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="proto-footer">
+      <div class="proto-label">Prototype navigation</div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="household-conventions.html">Household Conventions</a>
+        <a href="finance.html" class="current">Finance</a>
+        <a href="responsibilities.html">Responsibilities</a>
+        <a href="advanced-settings.html">Advanced Settings</a>
+        <a href="chat.html">Chat</a>
+        <a href="documents.html">Documents</a>
+        <a href="calendar.html">Calendar</a>
+      </nav>
+    </div>
+  </main>
+</div>
+</body>
+</html>

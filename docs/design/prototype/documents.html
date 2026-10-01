@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle — Documents</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .lock-note { font-size: 12.5px; color: var(--ink-faint); display: flex; align-items: center; gap: 6px; }
+  .lock-icon { border: 1px solid var(--ink-faint); border-radius: 3px; width: 14px; height: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+  .masked { letter-spacing: 3px; color: var(--ink-faint); }
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 760px) { .states, .grid-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <span class="wordmark">Settle</span>
+    <span class="house-name">Maple Street House</span>
+    <div class="directory">
+      <div class="directory-label">Household</div>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="finance.html">Finance</a>
+      <a class="nav-link" href="responsibilities.html">Responsibilities</a>
+      <a class="nav-link" href="calendar.html">Calendar</a>
+      <a class="nav-link" href="chat.html">Chat</a>
+      <a class="nav-link active" href="documents.html">Documents</a>
+      <div class="directory-label">Settings</div>
+      <a class="nav-link" href="household-conventions.html">Household Conventions</a>
+      <a class="nav-link" href="advanced-settings.html">Advanced Settings</a>
+    </div>
+    <a class="nav-foot-link" href="quick-start.html">+ Start a new household</a>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Lease &amp; Documents</h1>
+      <span class="role-pill">You · Admin — can edit</span>
+    </div>
+    <p class="page-sub">Lease dates, landlord and maintenance contacts, and shared logins, kept in one place so nobody has to dig through email.</p>
+
+    <p class="section-head">LEASE</p>
+    <div class="card grid-2">
+      <div>
+        <div class="row-meta">Term</div>
+        <div class="row-title">Aug 15, 2025 – Aug 14, 2026</div>
+      </div>
+      <div>
+        <div class="row-meta">Landlord</div>
+        <div class="row-title">Marguerite Oyelaran · (315) 555-0148</div>
+      </div>
+      <div>
+        <div class="row-meta">Maintenance</div>
+        <div class="row-title">Syracuse Property Co. · (315) 555-0199</div>
+      </div>
+      <div>
+        <div class="row-meta">Security deposit</div>
+        <div class="row-title">$1,800 — returned at move-out</div>
+      </div>
+    </div>
+
+    <p class="section-head">SHARED LOGINS &amp; INFO</p>
+    <div class="card">
+      <div class="row-list">
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">Wifi network &amp; password</div>
+            <div class="row-meta">MapleSt_5G — "raccoon$trash92"</div>
+          </div>
+          <span class="badge neutral">Everyone can view</span>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">Tenant portal login</div>
+            <div class="row-meta lock-note"><span class="lock-icon">&#128274;</span> Password-protected — Admin only</div>
+          </div>
+          <span class="badge warn">Members only</span>
+        </div>
+        <div class="row">
+          <div class="row-main">
+            <div class="row-title">Renter's insurance policy #</div>
+            <div class="row-meta">POL-20394-MP</div>
+          </div>
+          <span class="badge neutral">Everyone can view</span>
+        </div>
+      </div>
+      <div style="margin-top:16px;"><span class="btn btn-ghost btn-small">+ Add an entry</span></div>
+    </div>
+
+    <p class="section-head">VIEWED AS MEMBER (NOT ADMIN)</p>
+    <div class="card">
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">Tenant portal login</div>
+          <div class="row-meta lock-note"><span class="lock-icon">&#128274;</span> This exists, but you don't have access to view it</div>
+        </div>
+        <div class="masked">• • • • • • • •</div>
+      </div>
+    </div>
+
+    <div class="states">
+      <div class="state-panel empty">
+        <span class="state-label">EMPTY STATE</span>
+        No documents added yet. Store your lease dates and landlord contact here so nobody has to search their email for it.
+      </div>
+      <div class="state-panel error">
+        <span class="state-label">ERROR STATE</span>
+        You don't have permission to view this entry. Ask an Admin to share access if you need it.
+      </div>
+    </div>
+
+    <div class="proto-footer">
+      <div class="proto-label">Prototype navigation</div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="household-conventions.html">Household Conventions</a>
+        <a href="finance.html">Finance</a>
+        <a href="responsibilities.html">Responsibilities</a>
+        <a href="advanced-settings.html">Advanced Settings</a>
+        <a href="chat.html">Chat</a>
+        <a href="documents.html" class="current">Documents</a>
+        <a href="calendar.html">Calendar</a>
+      </nav>
+    </div>
+  </main>
+</div>
+</body>
+</html>

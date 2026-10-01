@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle — Chat</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .chat-layout { display: flex; gap: 24px; align-items: flex-start; }
+  .chat-main { flex: 1; min-width: 0; }
+  .chat-dms { width: 220px; flex-shrink: 0; }
+  @media (max-width: 760px) { .chat-layout { flex-direction: column; } .chat-dms { width: 100%; } }
+
+  .message { display: flex; gap: 12px; margin-bottom: 18px; }
+  .bubble { background: var(--paper-sunk); border-radius: var(--radius); padding: 10px 14px; max-width: 80%; }
+  .bubble .sender { font-weight: 600; font-size: 13.5px; margin-bottom: 2px; }
+  .bubble .time { font-size: 11.5px; color: var(--ink-faint); margin-left: 8px; font-weight: 400; }
+
+  .pinned { border: 1px solid var(--door); background: var(--door-soft); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 20px; }
+  .pinned .pin-label { font-size: 11px; letter-spacing: 0.06em; color: var(--door); margin-bottom: 4px; }
+
+  .poll-card { border: 1px solid var(--brass-line); border-radius: var(--radius); padding: 14px 16px; max-width: 360px; background: var(--paper); }
+  .poll-option { margin: 10px 0; }
+  .poll-option .label-row { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 4px; }
+  .poll-bar-track { background: var(--paper-sunk); border-radius: 20px; height: 8px; overflow: hidden; }
+  .poll-bar-fill { background: var(--door); height: 100%; }
+
+  .attachment { display:inline-block; width:120px; height:80px; background: var(--paper-sunk); border:1px solid var(--brass-line); border-radius: var(--radius); font-size:12px; color:var(--ink-faint); display:flex; align-items:center; justify-content:center; }
+
+  .composer { display: flex; gap: 10px; margin-top: 24px; }
+  .composer input { flex: 1; }
+
+  .dm-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+  .dm-item .row-title { font-size: 14px; }
+
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  @media (max-width: 760px) { .states { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <span class="wordmark">Settle</span>
+    <span class="house-name">Maple Street House</span>
+    <div class="directory">
+      <div class="directory-label">Household</div>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="finance.html">Finance</a>
+      <a class="nav-link" href="responsibilities.html">Responsibilities</a>
+      <a class="nav-link" href="calendar.html">Calendar</a>
+      <a class="nav-link active" href="chat.html">Chat</a>
+      <a class="nav-link" href="documents.html">Documents</a>
+      <div class="directory-label">Settings</div>
+      <a class="nav-link" href="household-conventions.html">Household Conventions</a>
+      <a class="nav-link" href="advanced-settings.html">Advanced Settings</a>
+    </div>
+    <a class="nav-foot-link" href="quick-start.html">+ Start a new household</a>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Household Chat</h1>
+      <span class="role-pill">Notify: Mentions only</span>
+    </div>
+    <p class="page-sub">For household logistics, kept separate from your group's social thread.</p>
+
+    <div class="chat-layout">
+      <div class="chat-main">
+
+        <div class="pinned">
+          <div class="pin-label">PINNED</div>
+          <strong>Priya:</strong> Landlord is coming Thursday 2–4pm to fix the sink — someone needs to be home.
+        </div>
+
+        <div class="message">
+          <div class="avatar">D</div>
+          <div class="bubble">
+            <div class="sender">Devon <span class="time">9:14 AM</span></div>
+            Also left the extra sink parts on the counter in case he needs them
+          </div>
+        </div>
+
+        <div class="message">
+          <div class="avatar">Y</div>
+          <div class="bubble">
+            <div class="sender">You <span class="time">9:20 AM</span></div>
+            I'll be home Thursday afternoon, I've got it
+            <div style="margin-top:8px;"><span class="attachment">photo.jpg</span></div>
+          </div>
+        </div>
+
+        <div class="message">
+          <div class="avatar">P</div>
+          <div class="bubble">
+            <div class="sender">Priya <span class="time">9:22 AM</span></div>
+            <div class="poll-card">
+              <div style="font-weight:500; margin-bottom:10px;">Should we switch internet providers?</div>
+              <div class="poll-option">
+                <div class="label-row"><span>Switch to Fiberlink</span><span>2 votes</span></div>
+                <div class="poll-bar-track"><div class="poll-bar-fill" style="width:67%"></div></div>
+              </div>
+              <div class="poll-option">
+                <div class="label-row"><span>Keep current provider</span><span>1 vote</span></div>
+                <div class="poll-bar-track"><div class="poll-bar-fill" style="width:33%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <input class="text-input" placeholder="Message Maple Street House">
+          <span class="btn btn-ghost btn-small">Image</span>
+          <span class="btn btn-ghost btn-small">Poll</span>
+          <span class="btn btn-primary btn-small">Send</span>
+        </div>
+      </div>
+
+      <div class="chat-dms">
+        <p class="section-head" style="margin-top:0;">DIRECT MESSAGES</p>
+        <div class="card" style="padding:10px 14px;">
+          <div class="dm-item">
+            <div class="avatar">P</div>
+            <div class="row-main">
+              <div class="row-title">Priya</div>
+              <div class="row-meta">"sounds good, see you then"</div>
+            </div>
+          </div>
+        </div>
+        <p class="section-head">NOTIFICATIONS</p>
+        <div class="card" style="padding:10px 14px;">
+          <div class="setting-row" style="border:none; padding:6px 0;">
+            <span class="row-title" style="font-size:13.5px;">Group messages</span>
+            <span class="toggle"><input type="checkbox"><span class="track"></span></span>
+          </div>
+          <div class="setting-row" style="border:none; padding:6px 0;">
+            <span class="row-title" style="font-size:13.5px;">Mentions only</span>
+            <span class="toggle"><input type="checkbox" checked><span class="track"></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="states">
+      <div class="state-panel empty">
+        <span class="state-label">EMPTY STATE</span>
+        No messages yet. Say hi to get the thread started — this is the spot for logistics, not the group chat you already have.
+      </div>
+      <div class="state-panel error">
+        <span class="state-label">ERROR STATE</span>
+        Message couldn't send. Check your connection and try again — it's saved in the box below so you won't lose it.
+      </div>
+    </div>
+
+    <div class="proto-footer">
+      <div class="proto-label">Prototype navigation</div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="household-conventions.html">Household Conventions</a>
+        <a href="finance.html">Finance</a>
+        <a href="responsibilities.html">Responsibilities</a>
+        <a href="advanced-settings.html">Advanced Settings</a>
+        <a href="chat.html" class="current">Chat</a>
+        <a href="documents.html">Documents</a>
+        <a href="calendar.html">Calendar</a>
+      </nav>
+    </div>
+  </main>
+</div>
+</body>
+</html>

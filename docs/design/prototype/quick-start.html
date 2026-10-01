@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle — Quick Start</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .onboard-page {
+    max-width: 640px;
+    margin-left: clamp(16px, 7vw, 110px);
+    padding: clamp(36px, 7vh, 64px) 20px 40px;
+  }
+  .hero { margin-bottom: clamp(32px, 6vh, 52px); }
+  .hero .wordmark-lg {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-weight: 700;
+    font-size: clamp(32px, 6vw, 42px);
+    color: var(--door);
+    line-height: 1;
+  }
+  .hero .tagline {
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+  .name-display {
+    font-family: 'Big Shoulders Display', sans-serif;
+    font-weight: 600;
+    font-size: clamp(28px, 6vw, 40px);
+    border-bottom: 2px solid var(--brass-line);
+    padding: 4px 2px 10px;
+  }
+  .invite-row-input { display: flex; gap: 10px; flex-wrap: wrap; }
+  .invite-row-input .text-input { flex: 1; min-width: 200px; }
+  .invite-alt-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .invited-list { margin-top: 18px; }
+  .reassurance { font-size: 13.5px; color: var(--ink-faint); max-width: 48ch; }
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+  @media (max-width: 760px) { .states { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="onboard-page">
+
+  <div class="hero">
+    <div class="wordmark-lg">Settle</div>
+    <p class="tagline">Settle up, and settle down.</p>
+  </div>
+
+  <p class="field-label">What's your household called?</p>
+  <div class="name-display">The Maple Street House</div>
+
+  <p class="section-head" style="margin-top:34px;">INVITE TO HOUSEHOLD</p>
+  <div class="invite-row-input">
+    <input class="text-input" placeholder="roommate@email.com">
+    <span class="btn btn-primary btn-small">Send invite</span>
+  </div>
+  <div class="invite-alt-actions">
+    <span class="btn btn-ghost btn-small">Copy invite link</span>
+    <span class="btn btn-ghost btn-small">Choose from contacts</span>
+  </div>
+
+  <div class="invited-list row-list">
+    <div class="row">
+      <div class="avatar">P</div>
+      <div class="row-main"><div class="row-title">Priya</div></div>
+      <span class="badge warn">Pending</span>
+    </div>
+    <div class="row">
+      <div class="avatar">D</div>
+      <div class="row-main"><div class="row-title">Devon</div></div>
+      <span class="badge warn">Pending</span>
+    </div>
+  </div>
+
+  <p class="reassurance" style="margin-top:28px;">Takes about thirty seconds. You can start using Settle while invites are still pending — everything here can change later in Household Conventions.</p>
+
+  <div style="margin-top:18px;">
+    <span class="btn btn-primary">Start using Settle</span>
+  </div>
+
+  <p class="section-head" style="margin-top:44px;">REFERENCE STATES FOR THIS SCREEN</p>
+  <div class="states">
+    <div class="state-panel empty">
+      <span class="state-label">EMPTY STATE</span>
+      No one invited yet. You can still start using Settle solo and invite roommates later — splits and rotations adjust automatically as people join.
+    </div>
+    <div class="state-panel error">
+      <span class="state-label">ERROR STATE</span>
+      Name your household before you start settling in. (Shown inline under the name field if "Start using Settle" is pressed while it's blank.)
+    </div>
+  </div>
+
+  <div class="proto-footer">
+    <div class="proto-label">Prototype navigation</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="quick-start.html" class="current">Quick Start</a>
+      <a href="household-conventions.html">Household Conventions</a>
+      <a href="finance.html">Finance</a>
+      <a href="responsibilities.html">Responsibilities</a>
+      <a href="advanced-settings.html">Advanced Settings</a>
+      <a href="chat.html">Chat</a>
+      <a href="documents.html">Documents</a>
+      <a href="calendar.html">Calendar</a>
+    </nav>
+  </div>
+</div>
+</body>
+</html>

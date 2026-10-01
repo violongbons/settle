@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle — Calendar</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-soft); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .dot.chore { background: var(--door); }
+  .dot.bill { background: var(--warn); }
+  .dot.custom { background: var(--brass); }
+
+  .filter-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; border: 1px solid var(--brass-line); border-radius: 20px; padding: 5px 12px 5px 8px; }
+
+  .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--brass-line); border-radius: var(--radius); overflow: hidden; background: var(--paper); }
+  .dow { background: var(--paper-sunk); padding: 8px; font-size: 11px; letter-spacing: 0.04em; color: var(--ink-faint); text-align: center; border-bottom: 1px solid var(--brass-line); }
+  .day-cell { min-height: 84px; padding: 8px; border-right: 1px solid var(--brass-line); border-bottom: 1px solid var(--brass-line); font-size: 13px; }
+  .day-cell:nth-child(7n) { border-right: none; }
+  .day-cell.blank { background: var(--paper-sunk); }
+  .day-num { color: var(--ink-soft); margin-bottom: 5px; }
+  .day-cell.today .day-num { color: var(--door); font-weight: 600; }
+  .evt { display: flex; align-items: center; gap: 5px; font-size: 11.5px; margin-bottom: 3px; color: var(--ink); }
+  .evt.crit { color: var(--crit); font-weight: 600; }
+
+  @media (max-width: 760px) {
+    .day-cell { min-height: 60px; font-size: 11px; padding: 4px; }
+    .evt { font-size: 10px; }
+  }
+
+  .states { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 760px) { .states { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <span class="wordmark">Settle</span>
+    <span class="house-name">Maple Street House</span>
+    <div class="directory">
+      <div class="directory-label">Household</div>
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="finance.html">Finance</a>
+      <a class="nav-link" href="responsibilities.html">Responsibilities</a>
+      <a class="nav-link active" href="calendar.html">Calendar</a>
+      <a class="nav-link" href="chat.html">Chat</a>
+      <a class="nav-link" href="documents.html">Documents</a>
+      <div class="directory-label">Settings</div>
+      <a class="nav-link" href="household-conventions.html">Household Conventions</a>
+      <a class="nav-link" href="advanced-settings.html">Advanced Settings</a>
+    </div>
+    <a class="nav-foot-link" href="quick-start.html">+ Start a new household</a>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1>Calendar — October 2026</h1>
+      <span class="role-pill">You · Admin</span>
+    </div>
+    <p class="page-sub">Bills, chore rotations, and household events in one view, color-coded by type.</p>
+
+    <div class="legend">
+      <span class="filter-chip"><span class="toggle" style="--w:30px;--h:17px;"><input type="checkbox" checked><span class="track"></span></span> <span class="dot chore"></span> Chores</span>
+      <span class="filter-chip"><span class="toggle" style="--w:30px;--h:17px;"><input type="checkbox" checked><span class="track"></span></span> <span class="dot bill"></span> Bills</span>
+      <span class="filter-chip"><span class="toggle" style="--w:30px;--h:17px;"><input type="checkbox" checked><span class="track"></span></span> <span class="dot custom"></span> Custom</span>
+    </div>
+
+    <div class="month-grid">
+      <div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div><div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div>
+
+      <div class="day-cell blank"></div>
+      <div class="day-cell blank"></div>
+      <div class="day-cell blank"></div>
+      <div class="day-cell blank"></div>
+      <div class="day-cell today"><div class="day-num">1</div></div>
+      <div class="day-cell"><div class="day-num">2</div></div>
+      <div class="day-cell"><div class="day-num">3</div><div class="evt"><span class="dot chore"></span>Dishes due</div></div>
+
+      <div class="day-cell"><div class="day-num">4</div></div>
+      <div class="day-cell"><div class="day-num">5</div><div class="evt"><span class="dot bill"></span>Internet $64</div></div>
+      <div class="day-cell"><div class="day-num">6</div></div>
+      <div class="day-cell"><div class="day-num">7</div></div>
+      <div class="day-cell"><div class="day-num">8</div></div>
+      <div class="day-cell"><div class="day-num">9</div><div class="evt"><span class="dot custom"></span>Dinner night</div></div>
+      <div class="day-cell"><div class="day-num">10</div></div>
+
+      <div class="day-cell"><div class="day-num">11</div></div>
+      <div class="day-cell"><div class="day-num">12</div></div>
+      <div class="day-cell"><div class="day-num">13</div></div>
+      <div class="day-cell"><div class="day-num">14</div></div>
+      <div class="day-cell"><div class="day-num">15</div><div class="evt"><span class="dot chore"></span>Dishes due</div></div>
+      <div class="day-cell"><div class="day-num">16</div></div>
+      <div class="day-cell"><div class="day-num">17</div></div>
+
+      <div class="day-cell"><div class="day-num">18</div></div>
+      <div class="day-cell"><div class="day-num">19</div></div>
+      <div class="day-cell"><div class="day-num">20</div><div class="evt"><span class="dot custom"></span>Lease inspection</div></div>
+      <div class="day-cell"><div class="day-num">21</div></div>
+      <div class="day-cell"><div class="day-num">22</div></div>
+      <div class="day-cell"><div class="day-num">23</div></div>
+      <div class="day-cell"><div class="day-num">24</div></div>
+
+      <div class="day-cell"><div class="day-num">25</div></div>
+      <div class="day-cell"><div class="day-num">26</div></div>
+      <div class="day-cell"><div class="day-num">27</div></div>
+      <div class="day-cell"><div class="day-num">28</div><div class="evt crit"><span class="dot bill"></span>Streaming overdue</div></div>
+      <div class="day-cell"><div class="day-num">29</div></div>
+      <div class="day-cell"><div class="day-num">30</div></div>
+      <div class="day-cell"><div class="day-num">31</div></div>
+    </div>
+
+    <p class="section-head">ON HOVER</p>
+    <div class="card" style="max-width:360px;">
+      <p class="row-meta" style="margin-bottom:8px;">Example: hovering Oct 5</p>
+      <div class="row-title">Internet — $64.00</div>
+      <div class="row-meta">Assigned to You · due in 4 days · split evenly</div>
+    </div>
+
+    <p class="section-head">QUICK ADD</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <span class="chip">Dinner night</span>
+      <span class="chip">Inspection</span>
+      <span class="chip">Guest staying over</span>
+      <span class="chip muted">+ Custom event</span>
+    </div>
+
+    <div class="states">
+      <div class="state-panel empty">
+        <span class="state-label">EMPTY STATE</span>
+        No events yet. Bills and chore due dates will appear here automatically once you add them — custom events like dinners or inspections can be added directly.
+      </div>
+      <div class="state-panel error">
+        <span class="state-label">ERROR STATE</span>
+        Couldn't save "Lease inspection" — give it a date before adding it to the calendar.
+      </div>
+    </div>
+
+    <div class="proto-footer">
+      <div class="proto-label">Prototype navigation</div>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="quick-start.html">Quick Start</a>
+        <a href="household-conventions.html">Household Conventions</a>
+        <a href="finance.html">Finance</a>
+        <a href="responsibilities.html">Responsibilities</a>
+        <a href="advanced-settings.html">Advanced Settings</a>
+        <a href="chat.html">Chat</a>
+        <a href="documents.html">Documents</a>
+        <a href="calendar.html" class="current">Calendar</a>
+      </nav>
+    </div>
+  </main>
+</div>
+</body>
+</html>
