@@ -1,0 +1,46 @@
+## Quick Start
+* Within the quick start page, it is very text heavy. Have a more dedicated header with "Settle" with the slogan "Settle Up and Settle Down". I want this page to be as simple as possible. Move the portion " takes about thirty seconds..." to be below "who's moving in". Change "who's moving in" to "Invite to household" and give multiple options to invite via email or through copying a link, or choosing contacts if using the app. You should still be able to start using settle even when invitations are pending, will just say "pending". Remove the section of what is alreaduy working, that will be viewed by the user after they exit the set up page.
+* Didn’t actually have a way to invite anyone, just added names.
+* Had too much going on
+* My story 1 didn’t say much on what is in the quick start screen, just that if it functions there should be limited set up the application should work by default.
+
+## Index (Home/hub)
+* Had no story attached to it, assumed that I would want a home page with everything
+* I think i would want the “start a new household” at the bottom if at all.
+* For a webpage, id want the other pages to be within a hamburger thingy not just at the top in a list
+* I’d love a rotating welcome message at the top that includes the name of your household and the user’s name
+* My story didn’t say
+
+## Household conventions (settings)
+* Still far to much “exposition” text like on all the other pages.
+* Follows my user story 10 pretty well, if its missing anything, its because I haven’t thought of it
+
+## Finances
+* Also prob doesn’t need exposition
+* Like the different tabs within one page
+* Might be nice to just have a big number at the top, what you currently owe? Which would be the sum of your split of everything. But then would have to update each time someone pays. Maybe could just be a little dialogue box where the person who is owed is just asked who has paid? Checklist type. Instead of settlement
+* The rest is good (stories 3,4,6)
+
+## Responsibilities
+* Want to format the responsibility swap differently, like maybe a chore wheel or something.
+* Need to make sure that under household settings the admin can add more rotating responsibilities
+* Not specified (story 7)
+
+## Advanced settings
+* Might combine with household conventions. Just make one settings page with two parts.
+* Added everything I wanted well enough. might add more as we go
+* Story 2
+
+## Chat
+* might be a challenging function so will have to see about that.
+* Might frame it more like an announcements board where you can pin different things
+* Like the addition of polls.
+* Notification settings should be in settings
+* Not specified in story 5
+
+## Documents
+* Looks good for the most part
+* Matches user story 8
+
+## Calendar
+* good too, matches user story 9
