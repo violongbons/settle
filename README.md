@@ -15,11 +15,31 @@ _TBD. Requirements will live in [docs/02-prd.md](docs/02-prd.md), which is the s
 
 ## Status
 
-Early planning. There's no app code yet. The project is currently in the documentation phase.
+Early development. A minimal Next.js starter is scaffolded; no real features yet.
 
 ## Tech stack & setup
 
-_TBD. The stack hasn't been chosen yet. Once it is, it'll be documented in [docs/03-architecture.md](docs/03-architecture.md), and install/run instructions will go here._
+Next.js (TypeScript, App Router) with Supabase as the backend. See [docs/03-architecture.md](docs/03-architecture.md) for the fuller design (TBD), and "Running this project" below to get it running locally.
+
+## Running this project
+
+**What's installed in this repo:**
+
+- A [Next.js](https://nextjs.org) app (TypeScript, App Router, ESLint, no Tailwind) scaffolded at the repo root.
+- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. No Supabase project is connected yet — that still needs to be created and its URL/key added before any data calls will work.
+
+**What has to exist on your machine:**
+
+- **Node.js and npm.** Nothing else is required system-wide. This project was set up using [nvm](https://github.com/nvm-sh/nvm) to install Node (currently v24, npm v11), but any way of getting Node/npm on your machine works — nvm just makes it easy to match versions across machines.
+
+**To start it:**
+
+```
+npm install   # only needed once, or after dependencies change
+npm run dev
+```
+
+Then open **http://localhost:3000**.
 
 ## Contributing
 
