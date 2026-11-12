@@ -51,7 +51,7 @@
 
 ---
 
-## Story 4: Settlement Summary for Move-Out
+## Story 4: Settlement Summary
 
 **Story:** As a roommate preparing to move out or settle accounts, I want to calculate and document final payments owed between roommates so that I can pay back what I owe with proof and avoid disputes when I leave or the group separates.
 
@@ -59,7 +59,7 @@
 
 - [ ] Given a household with 3+ months of shared expenses and active exemptions, when the user requests a "Settlement Summary", then the system shows each person's total paid vs. owed
 - [ ] Given a Settlement Summary is generated, when I view it, then it displays net balances in the format "Person A owes Person B $247"
-- [ ] Given a Settlement Summary exists with balances within a $5 threshold, when I review the balances, then they can be forgiven
+- [ ] Given a Settlement Summary exists with balances within a $5 threshold, when I review the balances, then they can be forgiven, but only by the person owed
 - [ ] Given a household has less than 3 months of expenses, when I request a Settlement Summary, then the system does not generate one or warns me (negative case)
 
 ### Evidence
@@ -172,3 +172,20 @@
 ### Evidence
 - Observed based on previous user stories
 - W03 Interview
+
+---
+
+## Story 11: Expense Entry (Create / Read / Update / Delete)
+
+**Story:** As a roommate sharing household costs, I want to add, view, edit, and delete the expenses I log, so that the shared record stays accurate and everyone can see who owes what without asking each other.
+
+### Acceptance Criteria
+
+- [ ] Given I am a household member, when I add an expense with a label, cost, and split, then it appears in the shared list with each person's share
+- [ ] Given expenses exist, when any member opens the list, then they see every expense, and they can request a summary that shows only their own paid, owed, and net balances
+- [ ] Given I entered an expense, when I edit it, then the list and every summary update
+- [ ] Given I entered an expense, when I delete it (after confirming), then it is removed and balances recalculate
+- [ ] Given an expense was entered by someone else, when I try to edit or delete it, then I am blocked (negative case)
+
+### Evidence
+- Added during build from the CRUD check; not from user research

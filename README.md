@@ -26,7 +26,7 @@ Next.js (TypeScript, App Router) with Supabase as the backend. See [docs/03-arch
 **What's installed in this repo:**
 
 - A [Next.js](https://nextjs.org) app (TypeScript, App Router, ESLint, no Tailwind) scaffolded at the repo root.
-- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. No Supabase project is connected yet — that still needs to be created and its URL/key added before any data calls will work.
+- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. The app reads and writes a Supabase project: copy `.env.local.example` to `.env.local`, add your project's URL and anon/publishable key, then run `supabase/migrations/0001_init.sql` and `0002_settlements.sql` in order (and optionally `supabase/seed.sql`) in the Supabase SQL editor.
 
 **What has to exist on your machine:**
 

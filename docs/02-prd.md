@@ -81,11 +81,13 @@ Creating a household defaults to equal expense sharing and two roles (Admin, Mem
 ### 7.2 Quick Start with Default Settings (Story 1)
 First launch must not gate core actions (create household, invite members, log an expense, log a chore) behind a multi-step wizard. Configuration is available, never required, on day one.
 
+**Expense entry (Story 11).** Any member can add an expense (label, cost, date, category, payer, split) and sees every household expense. Only the member who entered an expense can edit or delete it. Each member can view a summary of just their own balances.
+
 ### 7.3 Category-Specific Expense Exemptions (Story 3)
 Any shared expense category (groceries, utilities, etc.) can have per-person exemptions. Exempting someone from one category (e.g., groceries) has no effect on their obligation in other categories (e.g., utilities), and the split among remaining members recalculates automatically.
 
 ### 7.4 Settlement Summary (Story 4)
-On request, Settle produces a net-balance summary per person ("Person A owes Person B $247") from the household's expense and exemption history. Balances within a small threshold (e.g., $5) can be flagged as forgivable rather than requiring exact settlement. A household with too little history (< 3 months) should be warned rather than shown a misleadingly precise number.
+On request, Settle produces a net-balance summary per person ("Person A owes Person B $247") from the household's expense and exemption history. Balances within a small threshold (e.g., $5) can be flagged as forgivable rather than requiring exact settlement; only the person owed the balance can forgive it. A household with too little history (< 3 months) should be warned rather than shown a misleadingly precise number. Balances above the threshold are paid outside Settle and marked settled, and only by the person who was paid (added during build); once every balance is settled or forgiven, the household can reset balances (added during build, not in the original backlog).
 
 ### 7.5 Responsibility Tracker with Rotation (Story 7)
 Shows the current rotation order, who completed the last cycle, and whose turn it is now. Marking a task complete advances rotation automatically and notifies the next person; optional notes/photos can be attached as proof. Non-rotating (fixed) duties are supported as a distinct assignment type that still tracks completion but doesn't auto-advance. A task can't be marked complete ahead of its due date.
