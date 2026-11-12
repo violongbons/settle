@@ -2,7 +2,7 @@
 
 ## Status
 
-This reflects what's actually in the repo today: a Next.js app whose `/settlement` page (expenses and settlement summary) reads and writes a Supabase project. There is no auth yet, so row-level security is open for development (see Data layer). The home page is a dashboard: expenses and settlement tiles use real data; chores, bills, and conventions show empty states; v1.1+ features are "Coming later" placeholders. Chores, bills, and the other PRD features aren't built. Anything marked TBD isn't.
+This reflects what's actually in the repo today: a Next.js app whose `/settlement` page (expenses and settlement summary) reads and writes a Supabase project. Sign-in works (email magic link or code), but accounts aren't linked to household members yet, so row-level security is still open for development (see Data layer). The home page is a dashboard: expenses and settlement tiles use real data; chores, bills, and conventions show empty states; v1.1+ features are "Coming later" placeholders. Chores, bills, and the other PRD features aren't built. Anything marked TBD isn't.
 
 ## Stack
 
@@ -11,6 +11,7 @@ This reflects what's actually in the repo today: a Next.js app whose `/settlemen
 | Frontend framework | [Next.js 16](https://nextjs.org) (App Router, TypeScript) | Chosen stack; scaffolded via `create-next-app`. |
 | UI library | React 19 | Comes with Next.js. |
 | Styling | Plain CSS Modules | `create-next-app` default; no Tailwind or component library added. |
+| Auth | Supabase Auth, email magic link + 6-digit code, via [`@supabase/ssr`](https://supabase.com/docs/guides/auth/server-side/nextjs) | Session in cookies so server components know who's signed in. |
 | Backend / database | [Supabase](https://supabase.com) | Project connected; schema in `supabase/migrations/`. Supabase provides Postgres, auth, and row-level security, which covers this app's needs (household data, auth, realtime-ish updates) without a separate backend service. |
 | Hosting | Not chosen | **TBD** |
 
@@ -24,14 +25,18 @@ This reflects what's actually in the repo today: a Next.js app whose `/settlemen
 ```
 settle/
 ├── src/                   # All application code
+│   ├── proxy.ts           # Runs before every request: refreshes the session, sends signed-out visitors to /login
 │   ├── app/               # Next.js App Router: pages, layouts, routes
-│   │   ├── layout.tsx     # Root layout (fonts, <html>/<body> shell)
+│   │   ├── layout.tsx     # Root layout (fonts, <html>/<body> shell, AccountBar)
+│   │   ├── AccountBar.tsx # Signed-in email + sign out
+│   │   ├── login/         # /login: email, then link-or-code step
+│   │   ├── auth/          # Route handlers: confirm (magic link lands here), signout (POST)
 │   │   ├── page.tsx       # Home page ("/"): household dashboard, a tile per backlog feature
 │   │   ├── DashboardTile.tsx, dashboard.module.css
 │   │   ├── globals.css
 │   │   └── settlement/    # /settlement page (Stories 4 and 11): server shell, client app, expense list/form, summaries
 │   └── lib/
-│       ├── supabase.ts    # Supabase client singleton
+│       ├── supabase/      # client.ts (browser), server.ts (per-request, reads cookies), proxy.ts, env.ts
 │       └── settlement/    # Pure settlement calc, expense CRUD rules, formatting, fixture ledgers,
 │                          # and useLocalLedger (localStorage stand-in for the database)
 │                          # (data.ts is the seam; remote.ts holds the Supabase queries;
@@ -53,14 +58,16 @@ There is no `components/` directory yet. `supabase/` holds the SQL migration and
 
 ## Data layer
 
-- **Config:** `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` (gitignored; template in `.env.local.example`). `src/lib/supabase.ts` is the client singleton and throws if they're missing.
+- **Config:** `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` (gitignored; template in `.env.local.example`). `src/lib/supabase/env.ts` throws a readable error if they're missing, which pages show as an error state. Dashboard settings for sign-in (redirect URLs, email template) are in the README.
+- **Clients:** `lib/supabase/server.ts` makes a new client per request from the request's cookies (with Cache Components on, call it inside `<Suspense>`); `lib/supabase/client.ts` is the browser client. `loadLedger` takes whichever one the caller has; browser writes use the browser client.
+- **Sign-in:** `/login` sends one email containing both a link and a 6-digit code. The link lands on `/auth/confirm`, which accepts `token_hash` (works across browsers) or `code` (Supabase's default template, same browser only). The code exists because an installed PWA on iOS opens email links in Safari, outside the app. `proxy.ts` refreshes the session and redirects signed-out visitors (an optimistic check); `getLedger` also verifies the user before loading data. Sign-out is a POST that ends only this device's session.
 - **Schema:** `supabase/migrations/0001_init.sql` (households, members, expenses, exemptions; money in integer cents) then `0002_settlements.sql` (settled payments), applied by hand in the Supabase SQL editor, in order. Without 0002 the page shows a load error saying so. `supabase/seed.sql` adds optional sample data.
-- **Access:** `src/lib/settlement/remote.ts` is the only code that queries the database. `getLedger` in `data.ts` loads the oldest household (there's no "current household" without auth); the browser writes expense changes directly with the anon key, after the pure rules in `expenses.ts` (validation, only-the-enterer-can-edit) pass.
+- **Access:** `src/lib/settlement/remote.ts` is the only code that queries the database. `getLedger` in `data.ts` loads the oldest household (there's no "current household" until accounts are linked to members); the browser writes expense changes directly with the anon key, after the pure rules in `expenses.ts` (validation, only-the-enterer-can-edit) pass.
 - **Seeing other members' changes:** the page loads the ledger on open, then `RemoteApp` re-fetches it (`loadLedger`) whenever the tab regains focus or becomes visible. A failed refresh keeps the data on screen and shows a "Couldn't refresh" banner; a refresh that began before a local write is discarded so it can't overwrite it. No realtime subscription yet. Edits and deletes also match `entered_by`, so a stale tab can't change someone else's row (a guard, not security; see Known gap).
 - **Settling up:** when one member pays another outside Settle, only the person who was paid can mark it settled (`recordSettlement` in `payments.ts`, from either summary). That saves a row in `settlements` (the table also enforces `recorded_by = to_id`), and balances count it (`computeTotals`: it raises the payer's net and lowers the payee's, and leaves "paid" and "share" alone). Others see it on their next refresh. Forgiving is still local to the household screen and Reset balances is not saved.
 - **Personal summary:** each member's headline ("You are owed $X" / "You owe $X" / all square), per-person payment lines, and paid/share come from `computeTotals` and show at any history length. Only the household summary keeps Story 4's 3-month gate.
-- **Dev fixtures:** `?ledger=full|tiny|error|empty` still swaps in local fixtures in dev so every UI state stays testable.
-- **Known gap, temporary:** with no auth, the RLS policies named "dev open access" let anyone holding the anon key read and write everything, and "only the enterer can edit/delete" is enforced in app code only. Before real users or data: add auth, link `members.user_id` to `auth.uid()`, and replace those policies with household-scoped reads and `entered_by`-scoped updates/deletes.
+- **Dev fixtures:** `?ledger=full|tiny|error|empty` still swaps in local fixtures in dev so every UI state stays testable, and works without signing in.
+- **Known gap, temporary:** sign-in exists, but the RLS policies named "dev open access" still let anyone holding the anon key read and write everything, who you are on `/settlement` is still picked from a dropdown, and "only the enterer can edit/delete" is enforced in app code only. Before real users or data: link `members.user_id` to `auth.uid()`, and replace those policies with household-scoped reads and `entered_by`-scoped updates/deletes.
 - **Not yet decided:** server actions vs. direct client calls long-term (direct calls for now).
 
 ## Running it locally

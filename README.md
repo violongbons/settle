@@ -27,6 +27,21 @@ Next.js (TypeScript, App Router) with Supabase as the backend. See [docs/03-arch
 
 - A [Next.js](https://nextjs.org) app (TypeScript, App Router, ESLint, no Tailwind) scaffolded at the repo root.
 - [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. The app reads and writes a Supabase project: copy `.env.local.example` to `.env.local`, add your project's URL and anon/publishable key, then run `supabase/migrations/0001_init.sql` and `0002_settlements.sql` in order (and optionally `supabase/seed.sql`) in the Supabase SQL editor.
+- [`@supabase/ssr`](https://supabase.com/docs/guides/auth/server-side/nextjs), which keeps the sign-in session in cookies so server-rendered pages know who's signed in.
+
+**Sign-in setup (once per Supabase project, in the dashboard):**
+
+1. **Authentication → Sign In / Providers → Email:** make sure Email is enabled.
+2. **Authentication → URL Configuration:** set Site URL to `http://localhost:3000` and add `http://localhost:3000/**` to Redirect URLs (the wildcard covers `/auth/confirm?next=...`). Add your deployed URL the same way when there is one.
+3. **Authentication → Emails → Magic Link** template: replace the body with
+   ```html
+   <h2>Sign in to Settle</h2>
+   <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Sign in</a></p>
+   <p>Or enter this code: <strong>{{ .Token }}</strong></p>
+   ```
+   `{{ .RedirectTo }}` is the app's `/auth/confirm?next=...` address, so this only works once step 2's redirect URL is added. Do the same for the **Confirm signup** template (first-time sign-ins use it). The default templates still work, but only if the link is opened in the same browser that asked for it, and they don't show the code.
+
+Supabase's built-in email sender only allows a few emails per hour, which is fine for development. Real users need a custom SMTP provider (Authentication → Emails → SMTP Settings).
 
 **What has to exist on your machine:**
 

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { calculateSettlement, computeTotals, MIN_MONTHS } from "@/lib/settlement/calculate";
 import { getLedger } from "@/lib/settlement/data";
 import { formatDate, formatUSD } from "@/lib/settlement/format";
@@ -36,6 +37,8 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
       </div>
     );
   }
+  // proxy.ts normally redirects first; this covers a session that expired mid-request.
+  if (result.status === "signed-out") redirect("/login?next=%2F");
   if (result.status === "no-household") {
     return (
       <div className={styles.banner} role="status" data-state="no-household">

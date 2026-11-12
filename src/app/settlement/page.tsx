@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getLedger } from "@/lib/settlement/data";
 import SettlementApp from "./SettlementApp";
@@ -40,6 +41,8 @@ async function SettlementContent({ searchParams }: { searchParams: SearchParams 
       </div>
     );
   }
+  // proxy.ts normally redirects first; this covers a session that expired mid-request.
+  if (result.status === "signed-out") redirect("/login?next=%2Fsettlement");
   if (result.status === "no-household") {
     return (
       <div className={styles.state} role="status" data-state="no-household">

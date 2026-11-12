@@ -10,6 +10,7 @@ import {
   type OpResult,
 } from "@/lib/settlement/expenses";
 import { deleteExpenseRow, insertExpense, insertPayment, loadLedger, updateExpenseRow } from "@/lib/settlement/remote";
+import { createClient } from "@/lib/supabase/client";
 import { recordSettlement } from "@/lib/settlement/payments";
 import type { Expense, Ledger, Payment, Transfer } from "@/lib/settlement/types";
 import { useLocalLedger } from "@/lib/settlement/useLocalLedger";
@@ -80,7 +81,7 @@ function RemoteApp({ seed }: { seed: Ledger }) {
       if (busy || document.visibilityState !== "visible") return;
       busy = true;
       const startedAt = writes.current;
-      const r = await loadLedger();
+      const r = await loadLedger(createClient);
       busy = false;
       if (r.status === "ok") {
         if (writes.current === startedAt) setLedger(r.ledger);
@@ -135,7 +136,7 @@ function RemoteApp({ seed }: { seed: Ledger }) {
             }
           : null
       }
-      note="Stand-in for sign-in. Changes are saved to the shared database; other people's changes appear when you return to this tab."
+      note="Until your account is linked to a household member, pick who you are here. Changes are saved to the shared database; other people's changes appear when you return to this tab."
     />
   );
 }

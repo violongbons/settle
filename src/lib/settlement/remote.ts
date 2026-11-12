@@ -1,11 +1,13 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "../supabase/client";
 import type { Category, Expense, Ledger, Payment } from "./types";
 
 // Supabase-backed ledger. This is the only file in settlement/ that talks to the database.
-// Until auth exists there is no "current household", so we load the oldest one.
+// Until households are tied to members (auth phase 2) there is no "current household", so we load the oldest one.
 
-// Loaded lazily so a missing .env.local surfaces as an error state, not a crash at import time.
+// Writes only run in the browser. Created on call so a missing .env.local surfaces as an error state.
 async function client() {
-  return (await import("../supabase")).supabase;
+  return createClient();
 }
 
 type ExpenseRow = {
@@ -62,9 +64,10 @@ export type LoadResult =
   | { status: "no-household" }
   | { status: "error"; message: string };
 
-export async function loadLedger(): Promise<LoadResult> {
+/** Pass the server client from server components, or the browser client from the browser. */
+export async function loadLedger(getDb: () => SupabaseClient | Promise<SupabaseClient>): Promise<LoadResult> {
   try {
-    const db = await client();
+    const db = await getDb();
 
     const { data: household, error: hErr } = await db
       .from("households")
