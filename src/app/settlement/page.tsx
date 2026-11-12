@@ -1,0 +1,53 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { getLedger } from "@/lib/settlement/data";
+import SettlementApp from "./SettlementApp";
+import styles from "./settlement.module.css";
+
+export const metadata = { title: "Settlement summary · Settle" };
+
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
+export default function SettlementPage({ searchParams }: { searchParams: SearchParams }) {
+  return (
+    <main className={styles.page}>
+      <Link href="/" className={styles.back}>
+        ← Home
+      </Link>
+      <h1 className={styles.title}>Expenses &amp; settlement</h1>
+      <Suspense
+        fallback={
+          <p className={styles.meta} role="status">
+            Loading…
+          </p>
+        }
+      >
+        <SettlementContent searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function SettlementContent({ searchParams }: { searchParams: SearchParams }) {
+  const { ledger: ledgerKey } = await searchParams;
+  const result = await getLedger(typeof ledgerKey === "string" ? ledgerKey : undefined);
+
+  if (result.status === "error") {
+    return (
+      <div className={`${styles.state} ${styles.error}`} role="alert" data-state="load-error">
+        <span className={styles.stateLabel}>Couldn&apos;t load your household</span>
+        {result.message} Check that .env.local has your Supabase URL and key, then reload.
+      </div>
+    );
+  }
+  if (result.status === "no-household") {
+    return (
+      <div className={styles.state} role="status" data-state="no-household">
+        <span className={styles.stateLabel}>No household yet</span>
+        The database is connected but has no household. Run supabase/seed.sql in the Supabase SQL
+        editor to add a sample one.
+      </div>
+    );
+  }
+  return <SettlementApp source={result.source} fixtureKey={result.key} seed={result.ledger} />;
+}

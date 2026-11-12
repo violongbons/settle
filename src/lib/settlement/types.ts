@@ -1,0 +1,62 @@
+export type Member = { id: string; name: string };
+
+export type Category = "rent" | "utilities" | "groceries" | "internet" | "streaming";
+
+export type Expense = {
+  id: string;
+  title: string;
+  /** ISO date, YYYY-MM-DD */
+  date: string;
+  category: Category;
+  payerId: string;
+  /** Who logged it. Only this member can edit or delete it. */
+  enteredBy: string;
+  amountCents: number;
+  /** Explicit participants. When omitted, everyone not exempt from the category shares it. */
+  splitAmong?: string[];
+};
+
+/** Member is exempt from this one category only. */
+export type Exemption = { memberId: string; category: Category };
+
+/** Money one member handed another outside Settle, confirmed by the person who received it. */
+export type Payment = {
+  id: string;
+  fromId: string;
+  toId: string;
+  cents: number;
+  /** Always the payee: only the person who was paid can say it was paid. */
+  recordedBy: string;
+};
+
+export type Ledger = {
+  /** Set when the ledger came from Supabase; absent for fixture ledgers. */
+  householdId?: string;
+  householdName: string;
+  members: Member[];
+  expenses: Expense[];
+  exemptions: Exemption[];
+  /** Settled payments. Absent on older saved ledgers, which means none. */
+  payments?: Payment[];
+};
+
+export type PersonTotals = {
+  memberId: string;
+  /** Expenses this person paid for. Settlement payments are not counted here. */
+  paidCents: number;
+  /** This person's share of all expenses. */
+  owedCents: number;
+  /** Settlement payments this person has sent / received. */
+  sentCents: number;
+  receivedCents: number;
+  /** paid - owed + sent - received: positive means the household still owes this person */
+  netCents: number;
+};
+
+export type Transfer = { fromId: string; toId: string; cents: number };
+
+export type SettlementResult =
+  | { status: "ok"; totals: PersonTotals[]; transfers: Transfer[]; monthsCovered: number }
+  | { status: "empty" }
+  | { status: "insufficient-history"; monthsCovered: number; weeksCovered: number }
+  | { status: "error"; message: string };
