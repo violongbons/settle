@@ -91,7 +91,8 @@ export async function loadLedger(getDb: () => SupabaseClient | Promise<SupabaseC
     const [members, expenses, exemptions, settlements] = await Promise.all([
       db.from("members").select("id, name, role, user_id").eq("household_id", household.id).order("created_at"),
       db.from("expenses").select("*").eq("household_id", household.id).order("date"),
-      // exemptions has no household column; scope it through its members below.
+      // exemptions has no household column. RLS already limits it to this household; the filter below
+      // keeps it right for any account that's in more than one.
       db.from("exemptions").select("member_id, category"),
       db.from("settlements").select("*").eq("household_id", household.id).order("created_at"),
     ]);
@@ -124,10 +125,17 @@ export async function loadLedger(getDb: () => SupabaseClient | Promise<SupabaseC
 
 export type WriteResult<T = void> = { ok: true; value: T } | { ok: false; error: string };
 
-const failed = (what: string, e: unknown): { ok: false; error: string } => ({
-  ok: false,
-  error: `Couldn't ${what}: ${e instanceof Error ? e.message : (e as { message?: string })?.message ?? "unknown error"}`,
-});
+const failed = (what: string, e: unknown): { ok: false; error: string } => {
+  // Row-level security refused the write (0005_lock_down_rls.sql). The app checks the same rules first,
+  // so this usually means the screen is out of date: a role changed, or you were removed from the household.
+  if ((e as { code?: string })?.code === "42501") {
+    return { ok: false, error: `Couldn't ${what}: you don't have permission to make that change. Reload to see the latest.` };
+  }
+  return {
+    ok: false,
+    error: `Couldn't ${what}: ${e instanceof Error ? e.message : (e as { message?: string })?.message ?? "unknown error"}`,
+  };
+};
 
 export async function insertExpense(householdId: string, e: Omit<Expense, "id">): Promise<WriteResult<Expense>> {
   try {
@@ -161,8 +169,8 @@ export async function insertPayment(householdId: string, p: Omit<Payment, "id">)
 
 const GONE ="That expense no longer exists, or only the person who entered it can change it. Reload to see the latest.";
 
-// Both writes also match entered_by, so a stale tab can't change someone else's row.
-// This is a client-side guard, not security: real enforcement needs auth + RLS (see architecture doc).
+// Both writes also match entered_by, so a stale tab gets a clear "no longer exists" message.
+// The real enforcement is RLS: only the enterer can update or delete (0005_lock_down_rls.sql).
 export async function updateExpenseRow(householdId: string, e: Expense, actorId: string): Promise<WriteResult> {
   try {
     const { id, ...rest } = e;
