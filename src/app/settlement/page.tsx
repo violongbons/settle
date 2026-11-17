@@ -37,7 +37,8 @@ async function SettlementContent({ searchParams }: { searchParams: SearchParams 
     return (
       <div className={`${styles.state} ${styles.error}`} role="alert" data-state="load-error">
         <span className={styles.stateLabel}>Couldn&apos;t load your household</span>
-        {result.message} Check that .env.local has your Supabase URL and key, then reload.
+        {result.message}{" "}
+        {result.config ? "Check that .env.local has your Supabase URL and key, then reload." : "Reload to try again."}
       </div>
     );
   }
@@ -47,8 +48,8 @@ async function SettlementContent({ searchParams }: { searchParams: SearchParams 
     return (
       <div className={styles.state} role="status" data-state="no-household">
         <span className={styles.stateLabel}>No household yet</span>
-        The database is connected but has no household. Run supabase/seed.sql in the Supabase SQL
-        editor to add a sample one.
+        You&apos;re not in a household yet. <Link href="/">Set one up</Link> on the home page, then
+        come back to log expenses.
       </div>
     );
   }

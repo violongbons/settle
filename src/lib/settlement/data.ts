@@ -1,3 +1,4 @@
+import { isConfigProblem } from "../supabase/env";
 import { createClient, getSignedInUser } from "../supabase/server";
 import { emptyLedger, errorLedger, fullLedger, tinyLedger } from "./fixtures";
 import { loadLedger } from "./remote";
@@ -12,9 +13,10 @@ const FIXTURES: Record<string, Ledger> = {
 
 export type LedgerSource =
   | { status: "ok"; source: "fixture" | "supabase"; key: string; ledger: Ledger }
-  | { status: "no-household" }
+  /** Signed in but not in a household yet: show the create-household form. */
+  | { status: "no-household"; email: string | null }
   | { status: "signed-out" }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; config: boolean };
 
 /**
  * The one seam between the settlement UI and wherever the ledger lives: Supabase,
@@ -26,12 +28,15 @@ export async function getLedger(fixtureKey?: string): Promise<LedgerSource> {
   if (process.env.NODE_ENV !== "production" && fixtureKey && FIXTURES[fixtureKey]) {
     return { status: "ok", source: "fixture", key: fixtureKey, ledger: FIXTURES[fixtureKey] };
   }
+  let user;
   try {
-    if (!(await getSignedInUser())) return { status: "signed-out" };
+    user = await getSignedInUser();
+    if (!user) return { status: "signed-out" };
   } catch (e) {
-    return { status: "error", message: e instanceof Error ? e.message : "Couldn't check your sign-in." };
+    return { status: "error", message: e instanceof Error ? e.message : "Couldn't check your sign-in.", config: isConfigProblem(e) };
   }
   const r = await loadLedger(createClient);
+  if (r.status === "no-household") return { status: "no-household", email: user.email };
   if (r.status !== "ok") return r;
   return { status: "ok", source: "supabase", key: "supabase", ledger: r.ledger };
 }

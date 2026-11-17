@@ -418,3 +418,9 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+.state a {
+  color: var(--door);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

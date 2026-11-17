@@ -1,9 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "../supabase/client";
-import type { Category, Expense, Ledger, Payment } from "./types";
+import { isConfigProblem } from "../supabase/env";
+import type { Category, Expense, Ledger, Payment, Role } from "./types";
 
 // Supabase-backed ledger. This is the only file in settlement/ that talks to the database.
-// Until households are tied to members (auth phase 2) there is no "current household", so we load the oldest one.
+// The household shown is the signed-in user's (their oldest membership, since the app shows one for now).
 
 // Writes only run in the browser. Created on call so a missing .env.local surfaces as an error state.
 async function client() {
@@ -62,24 +63,33 @@ const paymentFromRow = (r: SettlementRow): Payment => ({
 export type LoadResult =
   | { status: "ok"; ledger: Ledger }
   | { status: "no-household" }
-  | { status: "error"; message: string };
+  | { status: "signed-out" }
+  | { status: "error"; message: string; config: boolean };
 
 /** Pass the server client from server components, or the browser client from the browser. */
 export async function loadLedger(getDb: () => SupabaseClient | Promise<SupabaseClient>): Promise<LoadResult> {
   try {
     const db = await getDb();
 
-    const { data: household, error: hErr } = await db
-      .from("households")
-      .select("id, name")
+    const { data: auth } = await db.auth.getClaims();
+    const userId = auth?.claims.sub;
+    if (!userId) return { status: "signed-out" };
+
+    const { data: me, error: meErr } = await db
+      .from("members")
+      .select("id, household_id")
+      .eq("user_id", userId)
       .order("created_at", { ascending: true })
       .limit(1)
       .maybeSingle();
+    if (meErr) throw meErr;
+    if (!me) return { status: "no-household" };
+
+    const { data: household, error: hErr } = await db.from("households").select("id, name").eq("id", me.household_id).single();
     if (hErr) throw hErr;
-    if (!household) return { status: "no-household" };
 
     const [members, expenses, exemptions, settlements] = await Promise.all([
-      db.from("members").select("id, name").eq("household_id", household.id).order("created_at"),
+      db.from("members").select("id, name, role, user_id").eq("household_id", household.id).order("created_at"),
       db.from("expenses").select("*").eq("household_id", household.id).order("date"),
       // exemptions has no household column; scope it through its members below.
       db.from("exemptions").select("member_id, category"),
@@ -96,7 +106,9 @@ export async function loadLedger(getDb: () => SupabaseClient | Promise<SupabaseC
       ledger: {
         householdId: household.id,
         householdName: household.name,
-        members: members.data!,
+        viewerId: me.id,
+        // user_id is reduced to "joined" so other people's account ids never reach the page.
+        members: members.data!.map((m) => ({ id: m.id, name: m.name, role: m.role as Role, joined: m.user_id !== null })),
         expenses: (expenses.data as ExpenseRow[]).map(fromRow),
         exemptions: exemptions
           .data!.filter((x) => memberIds.has(x.member_id))
@@ -105,7 +117,8 @@ export async function loadLedger(getDb: () => SupabaseClient | Promise<SupabaseC
       },
     };
   } catch (e) {
-    return { status: "error", message: e instanceof Error ? e.message : "Couldn't reach the database." };
+    const message = (e as { message?: string })?.message || "Couldn't reach the database.";
+    return { status: "error", message, config: isConfigProblem(e) };
   }
 }
 
@@ -180,5 +193,157 @@ export async function deleteExpenseRow(id: string, actorId: string): Promise<Wri
     return { ok: true, value: undefined };
   } catch (err) {
     return failed("delete the expense", err);
+  }
+}
+
+/** Messages for the `hint`s raised by the functions in 0003_membership.sql. */
+const HOUSEHOLD_ERRORS: Record<string, string> = {
+  signed_out: "You've been signed out. Sign in again, then try once more.",
+  invalid_household_name: "Give the household a name, up to 60 characters.",
+  invalid_name: "Enter a name, up to 40 characters.",
+  already_in_household: "You're already in a household. Reload to see it.",
+  not_admin: "Only an admin can add people to this household.",
+  duplicate_name: "Someone in this household already has that name. Try adding a last initial.",
+  invite_unavailable: "This invite link no longer works. Ask whoever sent it for a new one.",
+  name_taken: "Someone just claimed that name. Pick another, or join as someone new.",
+};
+
+function householdError(what: string, e: unknown, migration = "0003_membership.sql"): { ok: false; error: string } {
+  const err = e as { code?: string; hint?: string; message?: string };
+  if (err?.hint && HOUSEHOLD_ERRORS[err.hint]) return { ok: false, error: HOUSEHOLD_ERRORS[err.hint] };
+  // PostgREST's "function not found": the migration hasn't been run on this project.
+  if (err?.code === "PGRST202") {
+    return { ok: false, error: `Couldn't ${what}: run supabase/migrations/${migration} in the Supabase SQL editor first.` };
+  }
+  return failed(what, e);
+}
+
+/** Creates a household with the signed-in user as Admin. Defaults (equal split, Admin/Member) need no setup. */
+export async function createHousehold(householdName: string, yourName: string): Promise<WriteResult<string>> {
+  try {
+    const { data, error } = await (await client()).rpc("create_household", {
+      household_name: householdName,
+      your_name: yourName,
+    });
+    if (error) throw error;
+    return { ok: true, value: data as string };
+  } catch (err) {
+    return householdError("create the household", err);
+  }
+}
+
+/** Admin only: adds a placeholder member (no account yet) so expenses can be logged for them. */
+export async function addMember(householdId: string, name: string): Promise<WriteResult<string>> {
+  try {
+    const { data, error } = await (await client()).rpc("add_member", { h: householdId, member_name: name });
+    if (error) throw error;
+    return { ok: true, value: data as string };
+  } catch (err) {
+    return householdError("add that person", err);
+  }
+}
+
+// ---- invites (0004_invites.sql) ----
+
+type Db = () => SupabaseClient | Promise<SupabaseClient>;
+
+export type Invite = { token: string; expiresAt: string };
+
+/** Admin only. The household's working invite link, or null if there isn't one. */
+export async function activeInvite(getDb: Db, householdId: string): Promise<WriteResult<Invite | null>> {
+  try {
+    const { data, error } = await (await getDb()).rpc("active_invite", { h: householdId });
+    if (error) throw error;
+    const row = (data as { token: string; expires_at: string }[])[0];
+    return { ok: true, value: row ? { token: row.token, expiresAt: row.expires_at } : null };
+  } catch (err) {
+    return householdError("load the invite link", err, "0004_invites.sql");
+  }
+}
+
+/** Admin only. Makes a new link and turns off the old one. */
+export async function createInvite(householdId: string): Promise<WriteResult<Invite>> {
+  try {
+    const { data, error } = await (await client()).rpc("create_invite", { h: householdId });
+    if (error) throw error;
+    const row = (data as { token: string; expires_at: string }[])[0];
+    return { ok: true, value: { token: row.token, expiresAt: row.expires_at } };
+  } catch (err) {
+    return householdError("make an invite link", err, "0004_invites.sql");
+  }
+}
+
+/** Admin only. Turns off the household's invite link. */
+export async function revokeInvites(householdId: string): Promise<WriteResult> {
+  try {
+    const { error } = await (await client()).rpc("revoke_invites", { h: householdId });
+    if (error) throw error;
+    return { ok: true, value: undefined };
+  } catch (err) {
+    return householdError("turn off the invite link", err, "0004_invites.sql");
+  }
+}
+
+export type InvitePreview =
+  | { status: "invalid" | "expired" | "revoked" }
+  | {
+      status: "ok";
+      householdName: string;
+      alreadyMember: boolean;
+      inOtherHousehold: boolean;
+      /** Names an admin added who haven't joined yet; the person joining may be one of them. */
+      placeholders: { id: string; name: string }[];
+    };
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** What the join page shows. A malformed token is just "invalid", without asking the database. */
+export async function invitePreview(getDb: Db, token: string): Promise<WriteResult<InvitePreview>> {
+  if (!UUID_RE.test(token)) return { ok: true, value: { status: "invalid" } };
+  try {
+    const { data, error } = await (await getDb()).rpc("invite_preview", { t: token });
+    if (error) throw error;
+    const d = data as {
+      status: "ok" | "invalid" | "expired" | "revoked";
+      household_name?: string;
+      already_member?: boolean;
+      in_other_household?: boolean;
+      placeholders?: { id: string; name: string }[];
+    };
+    if (d.status !== "ok") return { ok: true, value: { status: d.status } };
+    return {
+      ok: true,
+      value: {
+        status: "ok",
+        householdName: d.household_name!,
+        alreadyMember: !!d.already_member,
+        inOtherHousehold: !!d.in_other_household,
+        placeholders: d.placeholders ?? [],
+      },
+    };
+  } catch (err) {
+    return householdError("check the invite link", err, "0004_invites.sql");
+  }
+}
+
+/** Join by claiming a placeholder (`claimMemberId`) or as someone new (`newName`). */
+export async function acceptInvite(
+  token: string,
+  join: { claimMemberId: string } | { newName: string },
+): Promise<WriteResult> {
+  try {
+    const { error } = await (await client()).rpc("accept_invite", {
+      t: token,
+      claim_member: "claimMemberId" in join ? join.claimMemberId : null,
+      new_name: "newName" in join ? join.newName : null,
+    });
+    if (error) throw error;
+    return { ok: true, value: undefined };
+  } catch (err) {
+    const hint = (err as { hint?: string })?.hint;
+    if (hint === "already_in_household") {
+      return { ok: false, error: "You're already in another household. Settle supports one household per person for now." };
+    }
+    return householdError("join the household", err, "0004_invites.sql");
   }
 }

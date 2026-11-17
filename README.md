@@ -26,7 +26,7 @@ Next.js (TypeScript, App Router) with Supabase as the backend. See [docs/03-arch
 **What's installed in this repo:**
 
 - A [Next.js](https://nextjs.org) app (TypeScript, App Router, ESLint, no Tailwind) scaffolded at the repo root.
-- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. The app reads and writes a Supabase project: copy `.env.local.example` to `.env.local`, add your project's URL and anon/publishable key, then run `supabase/migrations/0001_init.sql` and `0002_settlements.sql` in order (and optionally `supabase/seed.sql`) in the Supabase SQL editor.
+- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. The app reads and writes a Supabase project: copy `.env.local.example` to `.env.local`, add your project's URL and anon/publishable key, then run `supabase/migrations/0001_init.sql`, `0002_settlements.sql`, `0003_membership.sql` and `0004_invites.sql` in order in the Supabase SQL editor. Optional sample data: run `supabase/seed.sql`, sign in once, then run `supabase/dev/claim-seed-member.sql` (edit the email in it first) to become a member of the sample household.
 - [`@supabase/ssr`](https://supabase.com/docs/guides/auth/server-side/nextjs), which keeps the sign-in session in cookies so server-rendered pages know who's signed in.
 
 **Sign-in setup (once per Supabase project, in the dashboard):**

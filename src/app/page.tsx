@@ -2,9 +2,14 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { calculateSettlement, computeTotals, MIN_MONTHS } from "@/lib/settlement/calculate";
 import { getLedger } from "@/lib/settlement/data";
+import { activeInvite } from "@/lib/settlement/remote";
+import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatUSD } from "@/lib/settlement/format";
 import type { Ledger } from "@/lib/settlement/types";
+import AddMember from "./AddMember";
+import CreateHousehold from "./CreateHousehold";
 import DashboardTile from "./DashboardTile";
+import InvitePanel from "./InvitePanel";
 import styles from "./dashboard.module.css";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
@@ -33,23 +38,21 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
     return (
       <div className={`${styles.banner} ${styles.error}`} role="alert" data-state="load-error">
         <span className={styles.stateLabel}>Couldn&apos;t load your household</span>
-        {result.message} Check that .env.local has your Supabase URL and key, then reload.
+        {result.message}{" "}
+        {result.config ? "Check that .env.local has your Supabase URL and key, then reload." : "Reload to try again."}
       </div>
     );
   }
   // proxy.ts normally redirects first; this covers a session that expired mid-request.
   if (result.status === "signed-out") redirect("/login?next=%2F");
-  if (result.status === "no-household") {
-    return (
-      <div className={styles.banner} role="status" data-state="no-household">
-        <span className={styles.stateLabel}>No household yet</span>
-        The database is connected but has no household. Run supabase/seed.sql in the Supabase SQL
-        editor to add a sample one.
-      </div>
-    );
-  }
+  if (result.status === "no-household") return <CreateHousehold email={result.email} />;
 
   const { ledger } = result;
+  // Fixture ledgers have no roles or viewer: treat the first member as Admin, as before.
+  const roleOf = (i: number) => ledger.members[i].role ?? (i === 0 ? "admin" : "member");
+  const viewerIndex = ledger.members.findIndex((m) => m.id === ledger.viewerId);
+  const viewerIsAdmin = viewerIndex >= 0 && roleOf(viewerIndex) === "admin";
+  const invite = viewerIsAdmin && ledger.householdId ? await activeInvite(createClient, ledger.householdId) : null;
   return (
     <>
       <header className={styles.header}>
@@ -57,16 +60,25 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
         <h1 className={styles.title}>{ledger.householdName}</h1>
         <ul className={styles.chips} aria-label="Members">
           {ledger.members.map((m, i) => (
-            <li key={m.id} className={styles.chip}>
+            <li key={m.id} className={`${styles.chip} ${m.joined === false ? styles.chipPending : ""}`}>
               {m.name}
-              {/* Default roles until Household Conventions exists (Story 10): first member is Admin. */}
-              <span className={styles.chipRole}>{i === 0 ? "Admin" : "Member"}</span>
+              {m.id === ledger.viewerId && <span className={styles.chipRole}>(you)</span>}
+              <span className={styles.chipRole}>
+                {roleOf(i) === "admin" ? "Admin" : "Member"}
+                {m.joined === false && " · not joined yet"}
+              </span>
             </li>
           ))}
           <li className={styles.chip}>
             <span className={styles.chipRole}>Equal split by default</span>
           </li>
         </ul>
+        {viewerIsAdmin && ledger.householdId && invite && (
+          <>
+            <InvitePanel householdId={ledger.householdId} initial={invite} />
+            <AddMember householdId={ledger.householdId} />
+          </>
+        )}
       </header>
 
       <h2 className={styles.sectionTitle}>Your household</h2>

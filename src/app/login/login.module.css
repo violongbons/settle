@@ -166,3 +166,37 @@
 .ok .stateLabel {
   color: var(--ok);
 }
+
+/* ---- join page ---- */
+
+.choices {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px 12px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.legend {
+  font-size: 14px;
+  padding: 0 4px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.choice input {
+  width: 18px;
+  height: 18px;
+}
+
+.state a {
+  color: var(--door);
+  text-decoration: underline;
+}

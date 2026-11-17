@@ -1,5 +1,7 @@
 -- Optional dev data so /settlement has something to show. Run after 0001_init.sql.
 -- A small slice of the fixture household (src/lib/settlement/fixtures.ts), not the full 5 months.
+-- Members are placeholders (no account linked). To use this household while signed in, run
+-- supabase/dev/claim-seed-member.sql after 0003_membership.sql.
 
 with h as (
   insert into households (name) values ('Maple Street House') returning id

@@ -1,4 +1,13 @@
-export type Member = { id: string; name: string };
+export type Role = "admin" | "member";
+
+export type Member = {
+  id: string;
+  name: string;
+  /** From the database. Absent on fixture ledgers, where the first member is treated as Admin. */
+  role?: Role;
+  /** False for a placeholder: added by name, hasn't signed in yet. Absent on fixture ledgers. */
+  joined?: boolean;
+};
 
 export type Category = "rent" | "utilities" | "groceries" | "internet" | "streaming";
 
@@ -33,6 +42,8 @@ export type Ledger = {
   /** Set when the ledger came from Supabase; absent for fixture ledgers. */
   householdId?: string;
   householdName: string;
+  /** The signed-in user's member id. Absent on fixture ledgers, which pick a demo user instead. */
+  viewerId?: string;
   members: Member[];
   expenses: Expense[];
   exemptions: Exemption[];

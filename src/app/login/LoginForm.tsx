@@ -11,7 +11,8 @@ const RESEND_SECONDS = 60;
 
 function sendError(e: AuthError | Error): string {
   if ("code" in e && e.code === "over_email_send_rate_limit") {
-    return "Too many sign-in emails were sent recently. Wait a few minutes, then try again.";
+    // Supabase's built-in sender allows only a few emails per hour per project, not per person.
+    return "Too many sign-in emails were sent recently. If you got a Settle email in the last hour, its link still works. Otherwise, try again in up to an hour.";
   }
   return `Couldn't send the email: ${e.message}`;
 }

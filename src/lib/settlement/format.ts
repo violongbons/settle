@@ -20,3 +20,9 @@ export function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
+
+/** "violet.l+settle@x.com" -> "Violet": a starting point for a name field, always editable. */
+export function nameFromEmail(email: string | null): string {
+  const first = email?.split("@")[0].split(/[._+\-\d]/).find(Boolean) ?? "";
+  return first ? first[0].toUpperCase() + first.slice(1) : "";
+}

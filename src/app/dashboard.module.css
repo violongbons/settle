@@ -217,3 +217,108 @@
   padding: 16px;
   line-height: 1.5;
 }
+
+/* ---- household setup and members ---- */
+
+.onboard {
+  max-width: 480px;
+}
+
+.form,
+.inlineForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.inlineForm {
+  max-width: 420px;
+  margin-top: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.field input {
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+  padding: 8px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.fieldError {
+  color: var(--crit);
+  font-size: 13px;
+}
+
+.formActions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 14px;
+  min-height: 44px;
+  border: 1px solid var(--door);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--door);
+  cursor: pointer;
+}
+
+.btnPrimary {
+  background: var(--door);
+  color: var(--paper);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.form .btn {
+  align-self: flex-start;
+}
+
+.linkBtn {
+  font: inherit;
+  font-size: 13px;
+  background: none;
+  border: 0;
+  padding: 8px 0 0;
+  color: var(--door);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.chipPending {
+  border-style: dashed;
+}
+
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 480px;
+  margin-top: 12px;
+}
+
+.invite .field input {
+  font-size: 14px;
+}
+
+.invite .linkBtn {
+  padding: 0;
+}

@@ -60,7 +60,7 @@ function LocalApp({ fixtureKey, seed }: { fixtureKey: string; seed: Ledger }) {
       ledger={ledger}
       persist={persist}
       notice={storageError ? { label: "Storage problem", text: storageError, dataState: "storage-error" } : null}
-      note="Stand-in for sign-in. Expenses are stored on this device only."
+      note="Sample data for testing; pick any member above. Expenses are stored on this device only."
       onReset={resetSample}
     />
   );
@@ -87,7 +87,13 @@ function RemoteApp({ seed }: { seed: Ledger }) {
         if (writes.current === startedAt) setLedger(r.ledger);
         setRefreshError(null);
       } else {
-        setRefreshError(r.status === "error" ? r.message : "This household is no longer available.");
+        setRefreshError(
+          r.status === "error"
+            ? r.message
+            : r.status === "signed-out"
+              ? "You've been signed out. Reload to sign in again; changes won't save until you do."
+              : "You're no longer a member of this household.",
+        );
       }
     };
     window.addEventListener("focus", refresh);
@@ -136,7 +142,7 @@ function RemoteApp({ seed }: { seed: Ledger }) {
             }
           : null
       }
-      note="Until your account is linked to a household member, pick who you are here. Changes are saved to the shared database; other people's changes appear when you return to this tab."
+      note="Changes are saved to the shared database; other people's changes appear when you return to this tab."
     />
   );
 }
@@ -154,7 +160,10 @@ function Settlement({
   note: string;
   onReset?: () => void;
 }) {
-  const [actingId, setActingId] = useState(ledger.members[0]?.id ?? "");
+  // Signed in: you are your own member. Fixtures have no account, so they keep a demo-user picker.
+  const [pickedId, setPickedId] = useState(ledger.members[0]?.id ?? "");
+  const actingId = ledger.viewerId ?? pickedId;
+  const viewerName = ledger.members.find((m) => m.id === ledger.viewerId)?.name;
   const [tab, setTab] = useState<"household" | "mine">("household");
   const [form, setForm] = useState<FormMode>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -187,23 +196,29 @@ function Settlement({
       <p className={styles.sub}>{ledger.householdName}</p>
 
       <div className={styles.picker}>
-        <label>
-          Demo user{" "}
-          <select
-            value={actingId}
-            onChange={(e) => {
-              setActingId(e.target.value);
-              setForm(null);
-              setActionError(null);
-            }}
-          >
-            {ledger.members.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        {ledger.viewerId ? (
+          <span>
+            Signed in as <strong>{viewerName ?? "a former member"}</strong>.
+          </span>
+        ) : (
+          <label>
+            Demo user{" "}
+            <select
+              value={actingId}
+              onChange={(e) => {
+                setPickedId(e.target.value);
+                setForm(null);
+                setActionError(null);
+              }}
+            >
+              {ledger.members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <span className={styles.note}>{note}</span>
       </div>
 
