@@ -334,6 +334,25 @@ export async function invitePreview(getDb: Db, token: string): Promise<WriteResu
   }
 }
 
+/** The token in a "/join/<token>" path, or null. */
+export function inviteTokenFromPath(path: string): string | null {
+  const m = /^\/join\/([^/?#]+)$/.exec(path);
+  return m && UUID_RE.test(m[1]) ? m[1] : null;
+}
+
+/**
+ * For the sign-in page: the invited household's name, readable while signed out (0006). Null when
+ * the link doesn't work or anything fails; the page then uses generic wording, never an error.
+ */
+export async function inviteHouseholdName(getDb: Db, token: string): Promise<string | null> {
+  try {
+    const { data, error } = await (await getDb()).rpc("invite_household_name", { t: token });
+    return error ? null : ((data as string | null) ?? null);
+  } catch {
+    return null;
+  }
+}
+
 /** Join by claiming a placeholder (`claimMemberId`) or as someone new (`newName`). */
 export async function acceptInvite(
   token: string,
