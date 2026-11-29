@@ -24,7 +24,6 @@
 **Tradeoffs I'm accepting.**
 - Anyone holding an invite link can claim any unclaimed name. That's acceptable among roommates. An Admin can replace the link if it spreads too far.
 - Every sign-in on a new device costs an email. Supabase's built-in sender only allows a few per hour, so real use needs a custom SMTP provider (Resend for now) and a verified domain before people with other email addresses can sign in.
-- "Forgive" and "Reset balances" still only change what's on screen. They aren't saved yet.
 
 **What would change my mind.**
 - If roommates often lose access because they can't get to their email on the device in front of them, I'd add Google/Apple sign-in or passkeys.

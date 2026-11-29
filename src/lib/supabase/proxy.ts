@@ -36,8 +36,8 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname, search, searchParams } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p));
-  // Dev fixtures (?ledger=...) stay usable without signing in so every UI state is testable.
-  const isDevFixture = process.env.NODE_ENV !== "production" && searchParams.has("ledger");
+  // Dev fixtures (?ledger=... or ?chores=...) stay usable without signing in so every UI state is testable.
+  const isDevFixture = process.env.NODE_ENV !== "production" && (searchParams.has("ledger") || searchParams.has("chores"));
 
   if (!data?.claims && !isPublic && !isDevFixture) {
     const url = request.nextUrl.clone();

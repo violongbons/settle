@@ -1,7 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "../supabase/client";
 import { isConfigProblem } from "../supabase/env";
+import { failed, type WriteResult } from "../supabase/writes";
 import type { Category, Expense, Ledger, Payment, Role } from "./types";
+
+export type { WriteResult };
 
 // Supabase-backed ledger. This is the only file in settlement/ that talks to the database.
 // The household shown is the signed-in user's (their oldest membership, since the app shows one for now).
@@ -50,6 +53,8 @@ type SettlementRow = {
   to_id: string;
   amount_cents: number;
   recorded_by: string;
+  /** Missing until 0007_forgiveness.sql is run; treated as "paid". */
+  kind?: "paid" | "forgiven";
 };
 
 const paymentFromRow = (r: SettlementRow): Payment => ({
@@ -58,6 +63,7 @@ const paymentFromRow = (r: SettlementRow): Payment => ({
   toId: r.to_id,
   cents: r.amount_cents,
   recordedBy: r.recorded_by,
+  kind: r.kind ?? "paid",
 });
 
 export type LoadResult =
@@ -123,20 +129,6 @@ export async function loadLedger(getDb: () => SupabaseClient | Promise<SupabaseC
   }
 }
 
-export type WriteResult<T = void> = { ok: true; value: T } | { ok: false; error: string };
-
-const failed = (what: string, e: unknown): { ok: false; error: string } => {
-  // Row-level security refused the write (0005_lock_down_rls.sql). The app checks the same rules first,
-  // so this usually means the screen is out of date: a role changed, or you were removed from the household.
-  if ((e as { code?: string })?.code === "42501") {
-    return { ok: false, error: `Couldn't ${what}: you don't have permission to make that change. Reload to see the latest.` };
-  }
-  return {
-    ok: false,
-    error: `Couldn't ${what}: ${e instanceof Error ? e.message : (e as { message?: string })?.message ?? "unknown error"}`,
-  };
-};
-
 export async function insertExpense(householdId: string, e: Omit<Expense, "id">): Promise<WriteResult<Expense>> {
   try {
     const { data, error } = await (await client()).from("expenses").insert(toRow(householdId, e)).select().single();
@@ -157,13 +149,20 @@ export async function insertPayment(householdId: string, p: Omit<Payment, "id">)
         to_id: p.toId,
         amount_cents: p.cents,
         recorded_by: p.recordedBy,
+        // Only sent for forgiveness, so marking a balance settled keeps working before 0007 is run.
+        ...(p.kind === "forgiven" ? { kind: "forgiven" } : {}),
       })
       .select()
       .single();
     if (error) throw error;
     return { ok: true, value: paymentFromRow(data as SettlementRow) };
   } catch (err) {
-    return failed("save the payment", err);
+    const what = p.kind === "forgiven" ? "save the forgiven balance" : "save the payment";
+    // PostgREST's "column not found": the kind column comes from 0007.
+    if ((err as { code?: string })?.code === "PGRST204") {
+      return { ok: false, error: `Couldn't ${what}: run supabase/migrations/0007_forgiveness.sql in the Supabase SQL editor first.` };
+    }
+    return failed(what, err);
   }
 }
 

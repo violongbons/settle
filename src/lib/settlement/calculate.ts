@@ -1,6 +1,7 @@
 import type { Expense, Exemption, Ledger, Member, PersonTotals, SettlementResult, Transfer } from "./types";
 
 export const MIN_MONTHS = 3;
+/** Keep in sync with settlements_forgive_limit in supabase/migrations/0007_forgiveness.sql. */
 export const FORGIVE_THRESHOLD_CENTS = 500;
 
 function parseDate(iso: string): Date {
@@ -73,14 +74,21 @@ export function computeTotals(ledger: Ledger): TotalsResult {
   }
 
   // Settled payments move money from payer to payee, so they reduce what's still owed.
+  // A forgiven balance clears the debt the same way, without money changing hands.
   const sent = new Map(members.map((m) => [m.id, 0]));
   const received = new Map(members.map((m) => [m.id, 0]));
+  const forgiven = new Map(members.map((m) => [m.id, 0]));
   for (const p of ledger.payments ?? []) {
     if (!memberIds.has(p.fromId) || !memberIds.has(p.toId)) {
       return { status: "error", message: "A recorded payment involves someone who isn't in this household." };
     }
-    sent.set(p.fromId, sent.get(p.fromId)! + p.cents);
-    received.set(p.toId, received.get(p.toId)! + p.cents);
+    if (p.kind === "forgiven") {
+      forgiven.set(p.fromId, forgiven.get(p.fromId)! + p.cents);
+      forgiven.set(p.toId, forgiven.get(p.toId)! - p.cents);
+    } else {
+      sent.set(p.fromId, sent.get(p.fromId)! + p.cents);
+      received.set(p.toId, received.get(p.toId)! + p.cents);
+    }
   }
 
   const totals: PersonTotals[] = members.map((m) => ({
@@ -89,7 +97,8 @@ export function computeTotals(ledger: Ledger): TotalsResult {
     owedCents: owed.get(m.id)!,
     sentCents: sent.get(m.id)!,
     receivedCents: received.get(m.id)!,
-    netCents: paid.get(m.id)! - owed.get(m.id)! + sent.get(m.id)! - received.get(m.id)!,
+    forgivenCents: forgiven.get(m.id)!,
+    netCents: paid.get(m.id)! - owed.get(m.id)! + sent.get(m.id)! - received.get(m.id)! + forgiven.get(m.id)!,
   }));
   return { status: "ok", totals };
 }

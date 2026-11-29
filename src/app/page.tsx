@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { calculateSettlement, computeTotals, MIN_MONTHS } from "@/lib/settlement/calculate";
+import { getChoreBoard, type BoardSource } from "@/lib/chores/data";
+import { assigneeOf, checkChore, dueStatus, formatDay } from "@/lib/chores/rotation";
 import { getLedger } from "@/lib/settlement/data";
 import { activeInvite } from "@/lib/settlement/remote";
 import { createClient } from "@/lib/supabase/server";
@@ -31,8 +34,11 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
 }
 
 async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
-  const { ledger: ledgerKey } = await searchParams;
-  const result = await getLedger(typeof ledgerKey === "string" ? ledgerKey : undefined);
+  const { ledger: ledgerKey, chores: choresKey } = await searchParams;
+  const [result, chores] = await Promise.all([
+    getLedger(typeof ledgerKey === "string" ? ledgerKey : undefined),
+    getChoreBoard(typeof choresKey === "string" ? choresKey : undefined),
+  ]);
 
   if (result.status === "error") {
     return (
@@ -81,13 +87,13 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
         )}
       </header>
 
+      <TurnBanner chores={chores} />
+
       <h2 className={styles.sectionTitle}>Your household</h2>
       <ul className={styles.grid}>
         <ExpensesTile ledger={ledger} />
         <SettlementTile ledger={ledger} />
-        <DashboardTile title="Responsibilities" state="empty" label="No chores yet">
-          Set up a rotating or fixed duty and this will show whose turn it is and who did it last.
-        </DashboardTile>
+        <ResponsibilitiesTile chores={chores} />
         <DashboardTile title="Bills & subscriptions" state="empty" label="No bills yet">
           Add rent, utilities or subscriptions and the next due dates (and anything overdue) will
           show up here.
@@ -197,4 +203,63 @@ function SettlementTile({ ledger }: { ledger: Ledger }) {
       );
     }
   }
+}
+
+/** Unread "It's your turn" notifications (Story 7, AC2). In-app only for now. */
+function TurnBanner({ chores }: { chores: BoardSource }) {
+  if (chores.status !== "ok") return null;
+  const turns = chores.board.notifications.filter((n) => !n.read && n.kind === "your_turn");
+  if (turns.length === 0) return null;
+  return (
+    <div className={`${styles.banner} ${styles.warn}`} role="status" data-state="your-turn">
+      <span className={styles.stateLabel}>It&apos;s your turn</span>
+      {turns.map((n) => n.body).join(" ")}{" "}
+      <Link href="/responsibilities" className={styles.link}>
+        Open responsibilities
+      </Link>
+    </div>
+  );
+}
+
+function ResponsibilitiesTile({ chores }: { chores: BoardSource }) {
+  const link = { href: "/responsibilities", linkText: "Open responsibilities" };
+
+  if (chores.status === "error") {
+    return (
+      <DashboardTile title="Responsibilities" state="error" label="Couldn't load chores" {...link}>
+        {chores.message}
+      </DashboardTile>
+    );
+  }
+  if (chores.status !== "ok" || chores.board.chores.length === 0) {
+    return (
+      <DashboardTile title="Responsibilities" state="empty" label="No chores yet" href="/responsibilities" linkText="Add a chore">
+        Set up a rotating or fixed duty and this will show whose turn it is and who did it last.
+      </DashboardTile>
+    );
+  }
+
+  const { board } = chores;
+  const { today } = chores;
+  const name = (id: string) => (id === board.viewerId ? "You" : board.members.find((m) => m.id === id)?.name ?? "Unknown");
+  // Soonest first; anything with bad data is left to the Responsibilities page to explain.
+  const shown = board.chores
+    .filter((c) => checkChore(board, c).ok)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .slice(0, 3);
+  const overdue = board.chores.some((c) => checkChore(board, c).ok && dueStatus(c, today) === "overdue");
+  return (
+    <DashboardTile title="Responsibilities" state={overdue ? "warn" : "live"} label={overdue ? "Something's overdue" : undefined} {...link}>
+      <ul className={styles.rows}>
+        {shown.map((c) => (
+          <li key={c.id} className={styles.row}>
+            <span>
+              {c.title} · {name(assigneeOf(c))}
+            </span>
+            <strong>{dueStatus(c, today) === "overdue" ? "Overdue" : formatDay(c.dueDate)}</strong>
+          </li>
+        ))}
+      </ul>
+    </DashboardTile>
+  );
 }

@@ -28,14 +28,19 @@ export type Expense = {
 /** Member is exempt from this one category only. */
 export type Exemption = { memberId: string; category: Category };
 
-/** Money one member handed another outside Settle, confirmed by the person who received it. */
+/**
+ * A balance cleared outside the expense list, confirmed by the person who was owed it: either money
+ * one member handed another outside Settle, or a small balance the person owed chose to forgive.
+ */
 export type Payment = {
   id: string;
   fromId: string;
   toId: string;
   cents: number;
-  /** Always the payee: only the person who was paid can say it was paid. */
+  /** Always the payee: only the person who was owed can say it was paid or forgiven. */
   recordedBy: string;
+  /** "forgiven": cleared without money changing hands. Absent means "paid" (older saved ledgers). */
+  kind?: "paid" | "forgiven";
 };
 
 export type Ledger = {
@@ -57,10 +62,12 @@ export type PersonTotals = {
   paidCents: number;
   /** This person's share of all expenses. */
   owedCents: number;
-  /** Settlement payments this person has sent / received. */
+  /** Settlement payments this person has sent / received. Forgiven balances aren't money, so they're not counted here. */
   sentCents: number;
   receivedCents: number;
-  /** paid - owed + sent - received: positive means the household still owes this person */
+  /** Debts others forgave this person, minus debts this person forgave others. */
+  forgivenCents: number;
+  /** paid - owed + sent - received + forgiven: positive means the household still owes this person */
   netCents: number;
 };
 

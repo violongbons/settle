@@ -14,7 +14,7 @@ import type { Category, Expense, Ledger } from "@/lib/settlement/types";
 import styles from "./settlement.module.css";
 
 /** Label + control + inline error; the error stays outside the <label> so it doesn't become part of the field's name. */
-function Field({
+export function Field({
   label,
   error,
   children,

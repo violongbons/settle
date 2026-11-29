@@ -1,0 +1,180 @@
+/* Chore-specific pieces. Colours, buttons, forms and states come from ../settlement/settlement.module.css
+   (its .page sets the variables used here). Layout follows docs/design/prototype/responsibilities.html. */
+
+.cards {
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionGap {
+  margin-top: 24px;
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.choreTitle {
+  font-size: 17px;
+}
+
+.due {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.overdue {
+  background: var(--crit-soft);
+  color: var(--crit);
+}
+
+.neutral {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  list-style: none;
+  margin: 10px 0;
+}
+
+.stop,
+.again {
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  padding: 6px 12px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.again {
+  border-style: dashed;
+}
+
+.current {
+  border-color: var(--door);
+  color: var(--door);
+  font-weight: 600;
+}
+
+.arrow {
+  color: var(--ink-soft);
+}
+
+.status {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.schedule {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.schedule summary {
+  cursor: pointer;
+  color: var(--door);
+  min-height: 32px;
+}
+
+.schedule ul {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.schedule li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 280px;
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.complete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.completeForm {
+  flex: 1 1 260px;
+}
+
+.textarea {
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.fixed {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fixed:last-child {
+  border-bottom: 0;
+}
+
+.fixedSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.notices {
+  margin-bottom: 16px;
+}
+
+.noticeList {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.orderList {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.orderRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.small {
+  min-height: 36px;
+  padding: 4px 10px;
+}

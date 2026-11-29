@@ -7,8 +7,9 @@ import type { Member, PersonTotals, Transfer } from "@/lib/settlement/types";
 import SettleAction from "./SettleAction";
 import styles from "./settlement.module.css";
 
-// "Settled" isn't tracked here: it's a recorded payment, so a settled balance leaves `transfers` entirely.
-type Resolution = "open" | "forgiven";
+type Outcome = { ok: true } | { ok: false; error: string };
+
+// Settled and forgiven balances are saved as settlements rows, so they leave `transfers` entirely.
 
 export default function SettlementView({
   actingId,
@@ -17,35 +18,23 @@ export default function SettlementView({
   transfers,
   monthsCovered,
   onSettle,
+  onForgive,
 }: {
   actingId: string;
   members: Member[];
   totals: PersonTotals[];
   transfers: Transfer[];
   monthsCovered: number;
-  onSettle: (t: Transfer) => Promise<{ ok: true } | { ok: false; error: string }>;
+  onSettle: (t: Transfer) => Promise<Outcome>;
+  onForgive: (t: Transfer) => Promise<Outcome>;
 }) {
-  const [resolved, setResolved] = useState<Resolution[]>(() => transfers.map(() => "open"));
-  const [didReset, setDidReset] = useState(false);
-
   const name = (id: string) => members.find((m) => m.id === id)?.name ?? "Unknown";
-  const allResolved = resolved.every((r) => r !== "open");
-  const resolve = (i: number, r: Resolution) => {
-    if (r === "forgiven" && !canForgive(transfers[i], actingId)) return;
-    // (forgiving is still local to this screen; only settling is recorded)
-    setResolved((prev) => prev.map((p, idx) => (idx === i ? r : p)));
-  };
 
-  if (didReset || transfers.length === 0) {
+  if (transfers.length === 0) {
     return (
       <div className={`${styles.state} ${styles.ok}`} role="status" data-state="all-settled">
         <span className={styles.stateLabel}>All squared up</span>
-        {didReset
-          ? "Balances reset. Everyone is settled for the period shown."
-          : "Nobody owes anybody. Every balance is paid or was never owed."}
-        {didReset && (
-          <p className={styles.note}>Reset isn&apos;t saved to a server yet, so it clears when you reload the page.</p>
-        )}
+        Nobody owes anybody. Every balance is paid, forgiven, or was never owed.
       </div>
     );
   }
@@ -85,61 +74,97 @@ export default function SettlementView({
       <section className={styles.card} aria-label="Who owes who">
         <h2 className={styles.h2}>Who owes who</h2>
         <ul className={styles.list}>
-          {transfers.map((t, i) => {
-            const forgivable = isForgivable(t);
-            const mayForgive = canForgive(t, actingId);
-            const r = resolved[i];
-            return (
-              <li key={`${t.fromId}-${t.toId}`} className={styles.row} data-resolution={r}>
-                <span
-                  className={`${styles.line} ${r !== "open" ? styles.done : ""}`}
-                  data-testid="transfer"
-                >
-                  {describeTransfer(t, members)}
-                </span>
-                <span className={styles.actions}>
-                  {r === "open" && forgivable && (
-                    <>
-                      <span className={`${styles.badge} ${styles.badgeOk}`}>Forgivable</span>
-                      {mayForgive ? (
-                        <button type="button" className={styles.btn} onClick={() => resolve(i, "forgiven")}>
-                          Forgive
-                        </button>
-                      ) : (
-                        <span className={styles.note}>Only {name(t.toId)} can forgive this</span>
-                      )}
-                    </>
-                  )}
-                  {r === "open" && (
-                    <SettleAction transfer={t} actingId={actingId} members={members} onSettle={onSettle} />
-                  )}
-                  {r === "forgiven" && <span className={`${styles.badge} ${styles.badgeOk}`}>Forgiven</span>}
-                </span>
-              </li>
-            );
-          })}
+          {transfers.map((t) => (
+            <li key={`${t.fromId}-${t.toId}`} className={styles.row}>
+              <span className={styles.line} data-testid="transfer">
+                {describeTransfer(t, members)}
+              </span>
+              <span className={styles.actions}>
+                {isForgivable(t) && (
+                  <>
+                    <span className={`${styles.badge} ${styles.badgeOk}`}>Forgivable</span>
+                    {canForgive(t, actingId) ? (
+                      <ForgiveAction transfer={t} members={members} onForgive={onForgive} />
+                    ) : (
+                      <span className={styles.note}>Only {name(t.toId)} can forgive this</span>
+                    )}
+                  </>
+                )}
+                <SettleAction transfer={t} actingId={actingId} members={members} onSettle={onSettle} />
+              </span>
+            </li>
+          ))}
         </ul>
         <p className={styles.note}>
           Balances of {formatUSD(FORGIVE_THRESHOLD_CENTS)} or less can be forgiven, but only by the person they&apos;re owed to. Larger balances
           are paid outside Settle (cash, Venmo, …) and then marked settled by the person who was paid.
         </p>
       </section>
+    </>
+  );
+}
 
-      <div className={styles.footer}>
+/** Forgive with a confirm step, like "Mark settled": it is saved for everyone and can't be undone in the app. */
+function ForgiveAction({
+  transfer,
+  members,
+  onForgive,
+}: {
+  transfer: Transfer;
+  members: Member[];
+  onForgive: (t: Transfer) => Promise<Outcome>;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const from = members.find((m) => m.id === transfer.fromId)?.name ?? "them";
+
+  async function confirm() {
+    if (saving) return;
+    setSaving(true);
+    const r = await onForgive(transfer);
+    // On success the balance is gone and this row unmounts, so only failures need handling.
+    if (!r.ok) {
+      setSaving(false);
+      setError(r.error);
+    }
+  }
+
+  return (
+    <span className={styles.settle}>
+      {confirming ? (
+        <span className={styles.actions}>
+          <button
+            type="button"
+            className={`${styles.btn} ${styles.btnPrimary}`}
+            disabled={saving}
+            onClick={confirm}
+            data-testid="confirm-forgive"
+          >
+            {saving ? "Saving…" : `Yes, forgive ${from} ${formatUSD(transfer.cents)}`}
+          </button>
+          <button type="button" className={styles.btn} disabled={saving} onClick={() => setConfirming(false)}>
+            Cancel
+          </button>
+        </span>
+      ) : (
         <button
           type="button"
-          className={`${styles.btn} ${styles.btnPrimary}`}
-          disabled={!allResolved}
-          onClick={() => setDidReset(true)}
+          className={styles.btn}
+          onClick={() => {
+            setError(null);
+            setConfirming(true);
+          }}
+          data-testid="forgive"
         >
-          Reset balances
+          Forgive
         </button>
-        {!allResolved && (
-          <span className={styles.note}>
-            Available once every balance is settled or forgiven.
-          </span>
-        )}
-      </div>
-    </>
+      )}
+      {error && (
+        <span className={styles.fieldError} role="alert" data-state="forgive-error">
+          {error}
+        </span>
+      )}
+    </span>
   );
 }

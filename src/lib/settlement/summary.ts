@@ -23,6 +23,7 @@ export function summaryFor(totalsResult: TotalsResult, memberId: string, members
     owedCents: 0,
     sentCents: 0,
     receivedCents: 0,
+    forgivenCents: 0,
     netCents: 0,
   };
   const lines: MyLine[] = simplify(totalsResult.totals)

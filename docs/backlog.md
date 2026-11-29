@@ -109,12 +109,12 @@
 
 ### Acceptance Criteria
 
-- [ ] Given I view the "Responsibilities" tab, when I access the page, then I see the rotation order clearly displayed with who completed it last and whose turn it is this week
-- [ ] Given it is my turn for a rotating duty, when my turn arrives, then I receive a notification and the task appears on the calendar
-- [ ] Given it is my turn, when I attempt to mark it complete before the due date, then I am blocked from doing so (negative case)
-- [ ] Given a roommate completes their responsibility, when they mark it as "done", then the system automatically advances to the next person in rotation with a notification sent
-- [ ] Given I complete a responsibility, when I mark it done, then I can add optional notes/photos as proof
-- [ ] Given the household has non-rotating duties, when I create fixed assignments, then the system still tracks completion dates but does not automatically cycle to the next person
+- [x] Given I view the "Responsibilities" tab, when I access the page, then I see the rotation order clearly displayed with who completed it last and whose turn it is this week
+- [ ] Given it is my turn for a rotating duty, when my turn arrives, then I receive a notification and the task appears on the calendar — *partly met: in-app notification and an "upcoming turns" list on each chore; email delivery waits on a verified sending domain and hosting, and the calendar itself is Story 9*
+- [x] Given it is my turn, when I attempt to mark it complete before the due date, then I am blocked from doing so (negative case)
+- [x] Given a roommate completes their responsibility, when they mark it as "done", then the system automatically advances to the next person in rotation with a notification sent
+- [ ] Given I complete a responsibility, when I mark it done, then I can add optional notes/photos as proof — *partly met: notes work; photos are a follow-up (needs Supabase Storage)*
+- [x] Given the household has non-rotating duties, when I create fixed assignments, then the system still tracks completion dates but does not automatically cycle to the next person
 
 ### Evidence
 - Observed in my household

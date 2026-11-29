@@ -11,7 +11,7 @@ import {
 } from "@/lib/settlement/expenses";
 import { deleteExpenseRow, insertExpense, insertPayment, loadLedger, updateExpenseRow } from "@/lib/settlement/remote";
 import { createClient } from "@/lib/supabase/client";
-import { recordSettlement } from "@/lib/settlement/payments";
+import { recordForgiveness, recordSettlement } from "@/lib/settlement/payments";
 import type { Expense, Ledger, Payment, Transfer } from "@/lib/settlement/types";
 import { useLocalLedger } from "@/lib/settlement/useLocalLedger";
 import ExpenseForm from "./ExpenseForm";
@@ -179,15 +179,22 @@ function Settlement({
     return { ok: true, ledger: saved.ledger };
   };
 
-  /** The payee confirms they were paid. Recorded as a payment, so it shows up for everyone. */
-  const settle = async (t: Transfer): Promise<{ ok: true } | { ok: false; error: string }> => {
-    const r = await apply(recordSettlement(ledger, actingId, t), (next) => ({
-      kind: "settle",
-      next,
-      payment: next.payments![next.payments!.length - 1],
-    }));
-    return r.ok ? { ok: true } : { ok: false, error: r.error };
-  };
+  /**
+   * The payee confirms they were paid, or forgives a small balance. Either is saved as a settlements
+   * row, so the balance clears for everyone and stays cleared after a reload.
+   */
+  const clear =
+    (op: typeof recordSettlement) =>
+    async (t: Transfer): Promise<{ ok: true } | { ok: false; error: string }> => {
+      const r = await apply(op(ledger, actingId, t), (next) => ({
+        kind: "settle",
+        next,
+        payment: next.payments![next.payments!.length - 1],
+      }));
+      return r.ok ? { ok: true } : { ok: false, error: r.error };
+    };
+  const settle = clear(recordSettlement);
+  const forgive = clear(recordForgiveness);
 
   const editing = form?.kind === "edit" ? ledger.expenses.find((e) => e.id === form.id) : undefined;
 
@@ -260,6 +267,7 @@ function Settlement({
             transfers={result.transfers}
             monthsCovered={result.monthsCovered}
             onSettle={settle}
+            onForgive={forgive}
           />
         ) : (
           <ResultState result={result} householdName={ledger.householdName} />
