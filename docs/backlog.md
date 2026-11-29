@@ -91,12 +91,13 @@
 
 ### Acceptance Criteria
 
-- [ ] Given I navigate to "Bills & Subscriptions", when I view the page, then I see a list of all recurring costs organized by due date with the ability to assign responsibility and divide up costs
-- [ ] Given I have added a recurring bill, when I set reminder notifications (1 week before, 1 day before, etc.), then those reminders are saved
-- [ ] Given a recurring bill is approaching its due date, when the reminder trigger time arrives, then the assigned person receives a push notification and the bill is highlighted
-- [ ] Given a reminder has been triggered, when I choose to snooze it, then the reminder is postponed
-- [ ] Given I add a one-time expense, when I mark it as "one-time", then it appears only on the calendar without creating future reminders after that date passes
-- [ ] Given I have multiple recurring bills, when a bill is past its due date, then it is still shown but marked as overdue rather than upcoming (negative case)
+- [x] Given I navigate to "Bills & Subscriptions", when I view the page, then I see a list of all recurring costs organized by due date with the ability to assign responsibility and divide up costs
+- [x] Given I have added a recurring bill, when I set reminder notifications (1 week before, 1 day before, etc.), then those reminders are saved
+- [ ] Given a recurring bill is approaching its due date, when the reminder trigger time arrives, then the assigned person receives a push notification and the bill is highlighted — *partly met: the bill is highlighted and the assigned person sees an in-app "Bills to pay" banner; push/email waits on a sending domain, hosting and a scheduler (docs/decisions/0004)*
+- [x] Given a reminder has been triggered, when I choose to snooze it, then the reminder is postponed
+- [x] Given I add a one-time expense, when I mark it as "one-time", then it appears only on the calendar without creating future reminders after that date passes
+- [x] Given I have multiple recurring bills, when a bill is past its due date, then it is still shown but marked as overdue rather than upcoming (negative case)
+- [x] *(added during build)* Given I pay a bill, when I mark it paid, then it's added to the shared expenses (paid by me, split the way the bill says) and a recurring bill moves to its next due date
 
 ### Evidence
 - Interview with my own roommates
@@ -110,7 +111,7 @@
 ### Acceptance Criteria
 
 - [x] Given I view the "Responsibilities" tab, when I access the page, then I see the rotation order clearly displayed with who completed it last and whose turn it is this week
-- [ ] Given it is my turn for a rotating duty, when my turn arrives, then I receive a notification and the task appears on the calendar — *partly met: in-app notification and an "upcoming turns" list on each chore; email delivery waits on a verified sending domain and hosting, and the calendar itself is Story 9*
+- [ ] Given it is my turn for a rotating duty, when my turn arrives, then I receive a notification and the task appears on the calendar — *partly met: in-app notification, and turns appear on each chore's "upcoming turns" list and the Calendar (Story 9); email delivery waits on a verified sending domain and hosting*
 - [x] Given it is my turn, when I attempt to mark it complete before the due date, then I am blocked from doing so (negative case)
 - [x] Given a roommate completes their responsibility, when they mark it as "done", then the system automatically advances to the next person in rotation with a notification sent
 - [ ] Given I complete a responsibility, when I mark it done, then I can add optional notes/photos as proof — *partly met: notes work; photos are a follow-up (needs Supabase Storage)*
@@ -121,17 +122,20 @@
 
 ---
 
-## Story 8: Lease & Documents Hub
+## Story 8: Notes & Documents
 
-**Story:** As a person who needs quick access to lease info, landlord contact, and account login details, I want to store and share critical household documents and information in one secure, searchable location, so that anyone in the household can quickly find what they need without asking others or searching email.
+*Rescoped during build (was "Lease & Documents Hub" with structured entries and password-protected logins; see docs/decisions/0005).*
+
+**Story:** As a person who needs quick access to lease info, landlord contacts, and the lease itself, I want to keep shared notes and PDF documents in one place, so that anyone in the household can quickly find what they need without asking others or searching email.
 
 ### Acceptance Criteria
 
-- [ ] Given I am setting up the household, when I navigate to the documents section, then I can input key lease dates and other info like logins, account numbers, landlord and maintenance contacts
-- [ ] Given I add sensitive information like shared logins, when I mark it as password-protected, then only members can view full details
-- [ ] Given sensitive information is password-protected, when a user without access tries to view it, then they see that the info exists but cannot view full details (negative case)
-- [ ] Given I have a role in the household, when I access documents, then my role determines whether I have viewing access only or also editing access
-- [ ] Given I have editing access, when I update or add documents, then the changes are visible to household members with appropriate access levels
+- [x] Given I open "Notes & documents", when I write a note with a title and text (lease dates, landlord and maintenance contacts, house rules), then everyone in the household can read it
+- [x] Given I have a PDF (the lease, an insurance policy), when I upload it, then everyone in the household can open and view it
+- [x] Given I wrote a note or uploaded a document, when I edit or delete it, then the change is visible to the household; an Admin can also edit or delete anyone's
+- [x] Given someone else wrote a note and I'm not an Admin, when I view it, then I can read it but not change or delete it (negative case)
+- [x] Given I pick a file that isn't a PDF, or is over 10 MB, when I try to upload it, then it's refused with the reason (negative case)
+- [x] Given I'm not in the household, when I try to reach its notes or files, then I can't (negative case)
 
 ### Evidence
 - W03 interview
@@ -144,11 +148,13 @@
 
 ### Acceptance Criteria
 
-- [ ] Given I open the Calendar view, when I view the calendar, then I see all events color-coded by type with the ability to toggle event types on/off to filter
-- [ ] Given I hover over a calendar event, when I do so, then the interface shows quick details like who's responsible or amounts due
-- [ ] Given I want to add a household event, when I add events like dinners or inspections, then I can choose from quick templates or create custom events
-- [ ] Given I create a calendar event, when I set notification preferences, then calendar events prompt notifications based on the settings I dictate
-- [ ] Given I toggle off a specific event type, when I do so, then those events are no longer visible on the calendar (negative case)
+*v1 is a read-only calendar of what the other features already store: bill due dates, chore turns, expenses and settle-ups (docs/decisions/0005). AC3 and AC4 are deferred to v1.1+.*
+
+- [x] Given I open the Calendar view, when I view the calendar, then I see all events color-coded by type with the ability to toggle event types on/off to filter
+- [x] Given I hover over a calendar event, when I do so, then the interface shows quick details like who's responsible or amounts due — *also: picking a day lists everything on it, which works on touch screens*
+- [ ] Given I want to add a household event, when I add events like dinners or inspections, then I can choose from quick templates or create custom events — *deferred to v1.1+*
+- [ ] Given I create a calendar event, when I set notification preferences, then calendar events prompt notifications based on the settings I dictate — *deferred to v1.1+*
+- [x] Given I toggle off a specific event type, when I do so, then those events are no longer visible on the calendar (negative case)
 
 ### Evidence
 - Observed based on previous user stories

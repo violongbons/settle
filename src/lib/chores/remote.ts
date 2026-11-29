@@ -99,6 +99,8 @@ export async function loadChoreBoard(getDb: () => SupabaseClient | Promise<Supab
         .from("notifications")
         .select("id, kind, chore_id, body, read_at, created_at")
         .eq("member_id", me.id)
+        // Bills share this table (0010); their messages show on the Bills page.
+        .in("kind", ["your_turn", "chore_done", "turn_skipped"])
         .order("created_at", { ascending: false })
         .limit(20),
     ]);

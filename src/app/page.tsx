@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { calculateSettlement, computeTotals, MIN_MONTHS } from "@/lib/settlement/calculate";
+import { getBillBoard, type BillSource } from "@/lib/bills/data";
+import { billStatus, reminderActive, statusText } from "@/lib/bills/schedule";
 import { getChoreBoard, type BoardSource } from "@/lib/chores/data";
 import { assigneeOf, checkChore, dueStatus, formatDay } from "@/lib/chores/rotation";
 import { getLedger } from "@/lib/settlement/data";
@@ -34,10 +36,11 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
 }
 
 async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
-  const { ledger: ledgerKey, chores: choresKey } = await searchParams;
-  const [result, chores] = await Promise.all([
+  const { ledger: ledgerKey, chores: choresKey, bills: billsKey } = await searchParams;
+  const [result, chores, bills] = await Promise.all([
     getLedger(typeof ledgerKey === "string" ? ledgerKey : undefined),
     getChoreBoard(typeof choresKey === "string" ? choresKey : undefined),
+    getBillBoard(typeof billsKey === "string" ? billsKey : undefined),
   ]);
 
   if (result.status === "error") {
@@ -88,15 +91,19 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
       </header>
 
       <TurnBanner chores={chores} />
+      <BillBanner bills={bills} />
 
       <h2 className={styles.sectionTitle}>Your household</h2>
       <ul className={styles.grid}>
         <ExpensesTile ledger={ledger} />
         <SettlementTile ledger={ledger} />
         <ResponsibilitiesTile chores={chores} />
-        <DashboardTile title="Bills & subscriptions" state="empty" label="No bills yet">
-          Add rent, utilities or subscriptions and the next due dates (and anything overdue) will
-          show up here.
+        <BillsTile bills={bills} />
+        <DashboardTile title="Calendar" state="live" href="/calendar" linkText="Open calendar">
+          Bill due dates, chore turns, expenses and settle-ups by month, colour-coded and filterable.
+        </DashboardTile>
+        <DashboardTile title="Notes & documents" state="live" href="/documents" linkText="Open notes & documents">
+          Lease dates, contacts and house rules as shared notes, plus PDFs like the lease itself.
         </DashboardTile>
         <DashboardTile title="Household conventions" state="live" label="Defaults in use">
           Equal expense sharing with Admin and Member roles. Nothing to configure to get started;
@@ -115,14 +122,8 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
 
       <h2 className={styles.sectionTitle}>Later</h2>
       <ul className={styles.grid}>
-        <DashboardTile title="Calendar" state="later">
-          Bill due dates, chore turns and household events in one filterable view.
-        </DashboardTile>
         <DashboardTile title="Household chat" state="later">
           A place for household talk, separate from your social group chat.
-        </DashboardTile>
-        <DashboardTile title="Lease & documents" state="later">
-          Lease dates, landlord contacts and shared logins in one place.
         </DashboardTile>
         <DashboardTile title="Advanced settings" state="later">
           Deeper customization for households that want it.
@@ -257,6 +258,64 @@ function ResponsibilitiesTile({ chores }: { chores: BoardSource }) {
               {c.title} · {name(assigneeOf(c))}
             </span>
             <strong>{dueStatus(c, today) === "overdue" ? "Overdue" : formatDay(c.dueDate)}</strong>
+          </li>
+        ))}
+      </ul>
+    </DashboardTile>
+  );
+}
+
+/** Bills the viewer pays that are inside their reminder window (Story 6, AC3). In-app only for now. */
+function BillBanner({ bills }: { bills: BillSource }) {
+  if (bills.status !== "ok") return null;
+  const { board, today } = bills;
+  // Fixtures have no viewer: the first member stands in, as on the Bills page.
+  const viewer = board.viewerId ?? board.members[0]?.id;
+  const due = board.bills.filter((b) => reminderActive(b, viewer, today));
+  if (due.length === 0) return null;
+  return (
+    <div className={`${styles.banner} ${styles.warn}`} role="status" data-state="bill-reminder">
+      <span className={styles.stateLabel}>Bills to pay</span>
+      {due.map((b) => `${b.title} (${formatUSD(b.amountCents)}): ${statusText(b, today).toLowerCase()}.`).join(" ")}{" "}
+      <Link href="/bills" className={styles.link}>
+        Open bills
+      </Link>
+    </div>
+  );
+}
+
+function BillsTile({ bills }: { bills: BillSource }) {
+  const link = { href: "/bills", linkText: "Open bills" };
+
+  if (bills.status === "error") {
+    return (
+      <DashboardTile title="Bills & subscriptions" state="error" label="Couldn't load bills" {...link}>
+        {bills.message}
+      </DashboardTile>
+    );
+  }
+  const open = bills.status === "ok" ? bills.board.bills.filter((b) => !b.paidOn) : [];
+  if (bills.status !== "ok" || open.length === 0) {
+    return (
+      <DashboardTile title="Bills & subscriptions" state="empty" label="No bills yet" href="/bills" linkText="Add a bill">
+        Add rent, utilities or subscriptions and the next due dates (and anything overdue) will
+        show up here.
+      </DashboardTile>
+    );
+  }
+
+  const { today } = bills;
+  const shown = [...open].sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 3);
+  const overdue = open.some((b) => billStatus(b, today) === "overdue");
+  return (
+    <DashboardTile title="Bills & subscriptions" state={overdue ? "warn" : "live"} label={overdue ? "Something's overdue" : undefined} {...link}>
+      <ul className={styles.rows}>
+        {shown.map((b) => (
+          <li key={b.id} className={styles.row}>
+            <span>
+              {b.title} · {statusText(b, today)}
+            </span>
+            <strong>{formatUSD(b.amountCents)}</strong>
           </li>
         ))}
       </ul>

@@ -55,6 +55,7 @@ type SettlementRow = {
   recorded_by: string;
   /** Missing until 0007_forgiveness.sql is run; treated as "paid". */
   kind?: "paid" | "forgiven";
+  created_at: string;
 };
 
 const paymentFromRow = (r: SettlementRow): Payment => ({
@@ -64,6 +65,7 @@ const paymentFromRow = (r: SettlementRow): Payment => ({
   cents: r.amount_cents,
   recordedBy: r.recorded_by,
   kind: r.kind ?? "paid",
+  createdAt: r.created_at,
 });
 
 export type LoadResult =

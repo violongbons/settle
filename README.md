@@ -19,8 +19,10 @@ Requirements live in [docs/02-prd.md](docs/02-prd.md), which is the source of tr
 | Expenses with per-category exemptions (Stories 3, 11) | `/settlement` | Built |
 | Settlement summary, settle up, forgive small balances (Story 4) | `/settlement` | Built |
 | Responsibilities: rotating and fixed chores, skipping stalled turns (Story 7) | `/responsibilities` | Built; notifications are in-app only, proof is notes only (no photos yet) |
-| Bills & subscriptions (Story 6) | — | Not started |
-| Household conventions, advanced settings, chat, documents, calendar | — | Not started (several are v1.1+) |
+| Bills & subscriptions: due dates, paying into expenses, snoozable reminders (Story 6) | `/bills` | Built; reminders are in-app only |
+| Calendar: bills, chore turns, expenses and settle-ups by month (Story 9) | `/calendar` | Built, read-only (custom events are v1.1+) |
+| Notes & documents: shared notes and PDF uploads (Story 8) | `/documents` | Built |
+| Household conventions, advanced settings, chat | — | Not started (several are v1.1+) |
 
 ## Status
 
@@ -35,7 +37,7 @@ Next.js (TypeScript, App Router) with Supabase as the backend. See [docs/03-arch
 **What's installed in this repo:**
 
 - A [Next.js](https://nextjs.org) app (TypeScript, App Router, ESLint, no Tailwind) scaffolded at the repo root.
-- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. The app reads and writes a Supabase project: copy `.env.local.example` to `.env.local`, add your project's URL and anon/publishable key, then run `supabase/migrations/0001_init.sql`, `0002_settlements.sql`, `0003_membership.sql`, `0004_invites.sql`, `0005_lock_down_rls.sql`, `0006_invite_name_for_sign_in.sql`, `0007_forgiveness.sql`, `0008_chores.sql` and `0009_chore_skips.sql` in order in the Supabase SQL editor. Optional sample data: run `supabase/seed.sql`, sign in once, then run `supabase/dev/claim-seed-member.sql` (edit the email in it first) to become a member of the sample household. To confirm the security rules work, run `supabase/dev/rls-check.sql`, and for chores `supabase/dev/chores-check.sql` (needs a second member in your household); each line of their output should say PASS.
+- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. The app reads and writes a Supabase project: copy `.env.local.example` to `.env.local`, add your project's URL and anon/publishable key, then run `supabase/migrations/0001_init.sql`, `0002_settlements.sql`, `0003_membership.sql`, `0004_invites.sql`, `0005_lock_down_rls.sql`, `0006_invite_name_for_sign_in.sql`, `0007_forgiveness.sql`, `0008_chores.sql`, `0009_chore_skips.sql`, `0010_bills.sql` and `0011_notes_documents.sql` in order in the Supabase SQL editor (0011 also creates the private `documents` storage bucket). Optional sample data: run `supabase/seed.sql`, sign in once, then run `supabase/dev/claim-seed-member.sql` (edit the email in it first) to become a member of the sample household. To confirm the security rules work, run `supabase/dev/rls-check.sql`, and for chores, bills and notes/documents `supabase/dev/chores-check.sql`, `bills-check.sql` and `docs-check.sql` (each needs a second member in your household); each line of their output should say PASS.
 - [`@supabase/ssr`](https://supabase.com/docs/guides/auth/server-side/nextjs), which keeps the sign-in session in cookies so server-rendered pages know who's signed in.
 
 **Sign-in setup (once per Supabase project, in the dashboard):**
@@ -65,7 +67,7 @@ npm run dev
 
 Then open **http://localhost:3000**.
 
-In development, sample data works without signing in: add `?ledger=full|tiny|error|empty` to `/` or `/settlement`, or `?chores=full|empty|error` to `/` or `/responsibilities`, to see each state.
+In development, sample data works without signing in: add `?ledger=full|tiny|error|empty` to `/` or `/settlement`, `?chores=full|empty|error` to `/` or `/responsibilities`, `?bills=full|empty|error` to `/` or `/bills`, `?calendar=full|empty|error` to `/calendar`, or `?docs=full|empty|error` to `/documents`, to see each state.
 
 ## Contributing
 

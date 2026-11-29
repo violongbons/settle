@@ -5,6 +5,9 @@ import { safeNext, supabaseEnv } from "./env";
 /** Reachable while signed out. */
 const PUBLIC_PATHS = ["/login", "/auth/"];
 
+/** Dev-only query params that swap in sample data (see each feature's data.ts). */
+const FIXTURE_PARAMS = ["ledger", "chores", "bills", "calendar", "docs"];
+
 /**
  * Refreshes the session cookie on every request and sends signed-out visitors to /login.
  * This is an optimistic check only; pages still verify the user before loading data.
@@ -36,8 +39,8 @@ export async function updateSession(request: NextRequest) {
 
   const { pathname, search, searchParams } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p));
-  // Dev fixtures (?ledger=... or ?chores=...) stay usable without signing in so every UI state is testable.
-  const isDevFixture = process.env.NODE_ENV !== "production" && (searchParams.has("ledger") || searchParams.has("chores"));
+  // Dev fixtures (?ledger=..., ?chores=..., ?bills=..., etc.) stay usable without signing in so every UI state is testable.
+  const isDevFixture = process.env.NODE_ENV !== "production" && FIXTURE_PARAMS.some((p) => searchParams.has(p));
 
   if (!data?.claims && !isPublic && !isDevFixture) {
     const url = request.nextUrl.clone();

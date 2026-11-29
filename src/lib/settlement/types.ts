@@ -41,6 +41,8 @@ export type Payment = {
   recordedBy: string;
   /** "forgiven": cleared without money changing hands. Absent means "paid" (older saved ledgers). */
   kind?: "paid" | "forgiven";
+  /** ISO timestamp it was recorded. Absent on fixtures and older saved ledgers. Used by the calendar. */
+  createdAt?: string;
 };
 
 export type Ledger = {
