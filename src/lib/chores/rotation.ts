@@ -43,9 +43,12 @@ export function formatDay(iso: string): string {
 
 export const assigneeOf = (c: Chore) => c.order[c.currentIndex];
 
-/** The most recent finished turn of this chore, if any. */
+/** The most recent turn of this chore someone actually did (skips don't count), if any. */
 export const lastCompletion = (board: ChoreBoard, choreId: string): Completion | undefined =>
-  board.completions.find((x) => x.choreId === choreId);
+  board.completions.find((x) => x.choreId === choreId && x.kind !== "skipped");
+
+/** How many days after its due date a turn was done or skipped; 0 when on time or the due date wasn't saved. */
+export const daysLate = (x: Completion) => (x.dueOn ? Math.max(0, daysBetween(x.dueOn, x.completedOn)) : 0);
 
 export type DueStatus = "upcoming" | "due" | "overdue";
 
@@ -71,6 +74,16 @@ export function advance(c: Chore, completedOn: string): Chore {
     currentIndex: c.kind === "rotating" ? (c.currentIndex + 1) % c.order.length : c.currentIndex,
     dueDate: nextDue(c, completedOn),
   };
+}
+
+/**
+ * Skipping a turn (creator or Admin) passes it to the next person without anyone doing it. Not due yet:
+ * the next person takes the same date. Overdue: the next scheduled date on or after today.
+ */
+export function skip(c: Chore, today: string): Chore {
+  const late = daysBetween(c.dueDate, today);
+  const steps = Math.max(0, Math.ceil(late / c.intervalDays));
+  return { ...c, currentIndex: (c.currentIndex + 1) % c.order.length, dueDate: addDays(c.dueDate, steps * c.intervalDays) };
 }
 
 /** The next `n` turns, starting with the current one, assuming each is done on its due date. */
@@ -158,5 +171,12 @@ export function checkChore(board: ChoreBoard, c: Chore): Check {
   if (c.order.some((id) => !ids.has(id))) {
     return { ok: false, error: `${c.title} lists someone who isn't in the household any more. Edit it to fix the rotation.` };
   }
+  return { ok: true };
+}
+
+/** Only rotating chores can be skipped, and only by whoever can edit them. */
+export function canSkip(board: ChoreBoard, c: Chore, actingId: string): Check {
+  if (c.kind !== "rotating") return { ok: false, error: "Fixed duties don't rotate, so there's no one to skip to." };
+  if (!canEdit(board, c, actingId)) return { ok: false, error: "Only the person who added this chore, or an Admin, can skip a turn." };
   return { ok: true };
 }

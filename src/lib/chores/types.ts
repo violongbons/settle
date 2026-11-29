@@ -21,21 +21,28 @@ export type Chore = {
   createdBy: string;
 };
 
-/** One finished turn. Append-only history. */
+/** One finished (or skipped) turn. Append-only history. */
 export type Completion = {
   id: string;
   choreId: string;
+  /** Whose turn it was. */
   memberId: string;
-  /** ISO date, YYYY-MM-DD */
+  /** ISO date, YYYY-MM-DD: when it was done or skipped. */
   completedOn: string;
   /** Optional proof, up to NOTE_MAX characters. */
   note?: string;
+  /** "skipped": the creator or an Admin moved the turn on without it being done. Absent means "done". */
+  kind?: "done" | "skipped";
+  /** When that turn was due. Absent on rows saved before 0009_chore_skips.sql. */
+  dueOn?: string;
+  /** Who recorded it: the person themselves, or whoever skipped them. Absent on rows before 0009. */
+  recordedBy?: string;
 };
 
 /** In-app only for now; email delivery comes later (see PRD 7.5). */
 export type ChoreNotification = {
   id: string;
-  kind: "your_turn" | "chore_done";
+  kind: "your_turn" | "chore_done" | "turn_skipped";
   choreId?: string;
   body: string;
   read: boolean;

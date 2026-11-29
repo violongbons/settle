@@ -12,17 +12,21 @@
 - **Only the person who's up marks it done.** The before-due-date block applies to rotating chores; fixed duties can be marked done any time (as in the prototype).
 - **Anyone can add a chore; the creator or an Admin can change it.** Logging a chore is a day-one action (PRD 7.2), so it doesn't need Admin.
 - **Proof is a text note for now.** Photos need Supabase Storage (a bucket and its own access rules) and are a follow-up.
+- **Overdue turns stay put, but can be skipped.** Nothing moves automatically when a turn is overdue; it's marked overdue and still completable. The person who added a rotating chore, or an Admin, can skip the turn (`skip_turn()`, 0009): it passes to the next person, the skipped person is told, and the history records whose turn was skipped and by whom. If the turn wasn't due yet the next person takes the same date; if it was overdue they get the next scheduled day on or after today. History rows also save the turn's due date, so the history shows "N days late".
 - **An upcoming-turns list stands in for the calendar.** Each chore shows its next four turns with dates. Story 9's calendar can read the same chores later.
 
 **Why not the alternatives.**
 - *Email now.* It would only reach one address until a domain is verified, it needs a server-side secret and a host, and "your turn is due today" needs a scheduler that doesn't exist.
 - *Web push.* It needs a service worker, keys and a sender, works on iPhone only for installed PWAs, and goes further from 0001 than in-app does.
 - *Advancing in the browser.* Two roommates' tabs could each advance the rotation, and anyone could skip the due-date rule by calling the database directly.
+- *Automatically passing an overdue turn on.* It would punish the next person (their turn arrives early, with no notice) and hide who didn't do it. A person deciding to skip keeps it visible.
+- *Letting anyone mark a turn done for someone else.* That would cover swaps too, but Story 7 says the roommate who did it marks it done; that's a PRD change to make deliberately, not as a side effect.
 - *Next due date = completion date + interval.* A late turn would push every later turn off its day, and the household's schedule would drift.
 
 **Tradeoffs I'm accepting.**
 - Nobody is told anything until they open the app. That's the biggest gap against Story 7's "get notified when it's my turn."
-- There are no due-day reminders, only the message when a turn starts.
+- There are no due-day or overdue reminders, only the message when a turn starts (and when one is skipped). Both need a scheduler, which bills (Story 6) will need too.
+- Skipping is a judgement call left to the creator or an Admin; a household member can't skip their own turn unless they added the chore.
 - Deleting a chore deletes its history.
 - The date check trusts the device's clock within one day either side, to allow for time zones.
 

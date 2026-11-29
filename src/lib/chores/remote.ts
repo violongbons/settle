@@ -34,6 +34,18 @@ const choreFromRow = (r: ChoreRow): Chore => ({
   createdBy: r.created_by,
 });
 
+type CompletionRow = {
+  id: string;
+  chore_id: string;
+  member_id: string;
+  completed_on: string;
+  note: string | null;
+  /** The next three are missing until 0009_chore_skips.sql is run. */
+  kind?: "done" | "skipped";
+  due_on?: string | null;
+  recorded_by?: string | null;
+};
+
 const draftToRow = (d: ChoreDraft) => ({
   title: d.title.trim(),
   kind: d.kind,
@@ -78,7 +90,8 @@ export async function loadChoreBoard(getDb: () => SupabaseClient | Promise<Supab
       db.from("chores").select("*").eq("household_id", h).order("due_date").order("created_at"),
       db
         .from("chore_completions")
-        .select("id, chore_id, member_id, completed_on, note")
+        // "*" so the page still loads before 0009 adds kind / due_on / recorded_by.
+        .select("*")
         .eq("household_id", h)
         .order("created_at", { ascending: false })
         .limit(HISTORY_LIMIT),
@@ -102,13 +115,16 @@ export async function loadChoreBoard(getDb: () => SupabaseClient | Promise<Supab
         viewerId: me.id,
         members: members.data!.map((m) => ({ id: m.id, name: m.name, role: m.role as Role, joined: m.user_id !== null })),
         chores: (chores.data as ChoreRow[]).map(choreFromRow),
-        completions: completions.data!.map(
+        completions: (completions.data as CompletionRow[]).map(
           (c): Completion => ({
             id: c.id,
             choreId: c.chore_id,
             memberId: c.member_id,
             completedOn: c.completed_on,
             ...(c.note ? { note: c.note } : {}),
+            kind: c.kind ?? "done",
+            ...(c.due_on ? { dueOn: c.due_on } : {}),
+            ...(c.recorded_by ? { recordedBy: c.recorded_by } : {}),
           }),
         ),
         notifications: notifications.data!.map(
@@ -139,14 +155,16 @@ const CHORE_ERRORS: Record<string, string> = {
   note_too_long: "Keep the note to 500 characters.",
   duplicate_in_rotation: "Each person can only be in the rotation once.",
   not_in_household: "Everyone in the rotation must be in this household. Reload to see who's in it now.",
+  not_allowed: "Only the person who added this chore, or an Admin, can skip a turn.",
+  not_rotating: "Fixed duties don't rotate, so there's no one to skip to.",
 };
 
-function choreError(what: string, e: unknown): { ok: false; error: string } {
+function choreError(what: string, e: unknown, migration = "0008_chores.sql"): { ok: false; error: string } {
   const err = e as { code?: string; hint?: string };
   if (err?.hint && CHORE_ERRORS[err.hint]) return { ok: false, error: CHORE_ERRORS[err.hint] };
   // Table or function not found: the migration hasn't been run on this project.
   if (err?.code === "PGRST202" || err?.code === "PGRST205") {
-    return { ok: false, error: `Couldn't ${what}: run supabase/migrations/0008_chores.sql in the Supabase SQL editor first.` };
+    return { ok: false, error: `Couldn't ${what}: run supabase/migrations/${migration} in the Supabase SQL editor first.` };
   }
   return failed(what, e);
 }
@@ -206,6 +224,17 @@ export async function completeChore(choreId: string, today: string, note: string
     return { ok: true, value: undefined };
   } catch (err) {
     return choreError("mark it complete", err);
+  }
+}
+
+/** Creator or Admin: passes a rotating chore's turn to the next person without it being done (skip_turn, 0009). */
+export async function skipTurn(choreId: string, today: string): Promise<WriteResult> {
+  try {
+    const { error } = await (await client()).rpc("skip_turn", { p_chore: choreId, p_today: today });
+    if (error) throw error;
+    return { ok: true, value: undefined };
+  } catch (err) {
+    return choreError("skip the turn", err, "0009_chore_skips.sql");
   }
 }
 

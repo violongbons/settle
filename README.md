@@ -18,7 +18,7 @@ Requirements live in [docs/02-prd.md](docs/02-prd.md), which is the source of tr
 | Email sign-in, households, invite links | `/login`, `/`, `/join/<token>` | Built |
 | Expenses with per-category exemptions (Stories 3, 11) | `/settlement` | Built |
 | Settlement summary, settle up, forgive small balances (Story 4) | `/settlement` | Built |
-| Responsibilities: rotating and fixed chores (Story 7) | `/responsibilities` | Built; notifications are in-app only, proof is notes only (no photos yet) |
+| Responsibilities: rotating and fixed chores, skipping stalled turns (Story 7) | `/responsibilities` | Built; notifications are in-app only, proof is notes only (no photos yet) |
 | Bills & subscriptions (Story 6) | — | Not started |
 | Household conventions, advanced settings, chat, documents, calendar | — | Not started (several are v1.1+) |
 
@@ -35,7 +35,7 @@ Next.js (TypeScript, App Router) with Supabase as the backend. See [docs/03-arch
 **What's installed in this repo:**
 
 - A [Next.js](https://nextjs.org) app (TypeScript, App Router, ESLint, no Tailwind) scaffolded at the repo root.
-- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. The app reads and writes a Supabase project: copy `.env.local.example` to `.env.local`, add your project's URL and anon/publishable key, then run `supabase/migrations/0001_init.sql`, `0002_settlements.sql`, `0003_membership.sql`, `0004_invites.sql`, `0005_lock_down_rls.sql`, `0006_invite_name_for_sign_in.sql`, `0007_forgiveness.sql` and `0008_chores.sql` in order in the Supabase SQL editor. Optional sample data: run `supabase/seed.sql`, sign in once, then run `supabase/dev/claim-seed-member.sql` (edit the email in it first) to become a member of the sample household. To confirm the security rules work, run `supabase/dev/rls-check.sql`, and for chores `supabase/dev/chores-check.sql` (needs a second member in your household); each line of their output should say PASS.
+- [`@supabase/supabase-js`](https://supabase.com/docs/reference/javascript), the client library for the Supabase backend. The app reads and writes a Supabase project: copy `.env.local.example` to `.env.local`, add your project's URL and anon/publishable key, then run `supabase/migrations/0001_init.sql`, `0002_settlements.sql`, `0003_membership.sql`, `0004_invites.sql`, `0005_lock_down_rls.sql`, `0006_invite_name_for_sign_in.sql`, `0007_forgiveness.sql`, `0008_chores.sql` and `0009_chore_skips.sql` in order in the Supabase SQL editor. Optional sample data: run `supabase/seed.sql`, sign in once, then run `supabase/dev/claim-seed-member.sql` (edit the email in it first) to become a member of the sample household. To confirm the security rules work, run `supabase/dev/rls-check.sql`, and for chores `supabase/dev/chores-check.sql` (needs a second member in your household); each line of their output should say PASS.
 - [`@supabase/ssr`](https://supabase.com/docs/guides/auth/server-side/nextjs), which keeps the sign-in session in cookies so server-rendered pages know who's signed in.
 
 **Sign-in setup (once per Supabase project, in the dashboard):**

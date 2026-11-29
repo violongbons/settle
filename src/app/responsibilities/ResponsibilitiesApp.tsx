@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { completeChore, deleteChore, insertChore, loadChoreBoard, markNotificationsRead, updateChore } from "@/lib/chores/remote";
-import { advance, applyEdit, assigneeOf, canComplete, localToday, validateDraft, type ChoreDraft, type DraftErrors } from "@/lib/chores/rotation";
+import { completeChore, deleteChore, insertChore, loadChoreBoard, markNotificationsRead, skipTurn, updateChore } from "@/lib/chores/remote";
+import { advance, applyEdit, assigneeOf, canComplete, canSkip, localToday, skip, validateDraft, type ChoreDraft, type DraftErrors } from "@/lib/chores/rotation";
 import type { Chore, ChoreBoard } from "@/lib/chores/types";
 import { createClient } from "@/lib/supabase/client";
 import base from "../settlement/settlement.module.css";
@@ -19,6 +19,7 @@ export type SaveResult = Result | { ok: false; error: string; fieldErrors: Draft
 /** Where changes go: Supabase, or (for dev fixtures) this tab's memory. Each returns once the screen is up to date. */
 type Store = {
   complete: (c: Chore, actingId: string, today: string, note: string) => Promise<Result>;
+  skip: (c: Chore, actingId: string, today: string) => Promise<Result>;
   save: (draft: ChoreDraft, actingId: string, editing?: Chore) => Promise<Result>;
   remove: (c: Chore) => Promise<Result>;
   markRead: (ids: string[]) => Promise<Result>;
@@ -74,6 +75,33 @@ function LocalApp({ seed, today }: { seed: ChoreBoard; today: string }) {
                 ...b.notifications,
               ]
             : b.notifications,
+      }));
+      return { ok: true };
+    },
+    async skip(c, actingId, today) {
+      const next = skip(c, today);
+      const skipped = assigneeOf(c);
+      setBoard((b) => ({
+        ...b,
+        chores: b.chores.map((x) => (x.id === c.id ? next : x)),
+        completions: [
+          { id: id("c"), choreId: c.id, memberId: skipped, completedOn: today, kind: "skipped", dueOn: c.dueDate, recordedBy: actingId },
+          ...b.completions,
+        ],
+        notifications:
+          skipped === actingId
+            ? b.notifications
+            : [
+                {
+                  id: id("n"),
+                  kind: "turn_skipped",
+                  choreId: c.id,
+                  body: `${name(actingId)} skipped ${name(skipped)}'s turn on ${c.title}; ${name(assigneeOf(next))} is up now.`,
+                  read: false,
+                  createdAt: new Date().toISOString(),
+                },
+                ...b.notifications,
+              ],
       }));
       return { ok: true };
     },
@@ -159,6 +187,7 @@ function RemoteApp({ seed, today }: { seed: ChoreBoard; today: string }) {
 
   const store: Store = {
     complete: (c, _actingId, today, note) => thenReload(completeChore(c.id, today, note)),
+    skip: (c, _actingId, today) => thenReload(skipTurn(c.id, today)),
     save: (draft, actingId, editing) =>
       thenReload(editing ? updateChore(applyEdit(editing, draft)) : insertChore(householdId, actingId, draft)),
     remove: (c) => thenReload(deleteChore(c.id)),
@@ -219,6 +248,13 @@ function Board({
     return r;
   };
 
+  /** Creator or Admin moves a stalled turn on. Errors show in the banner above the chores. */
+  const skipTurnOf = async (c: Chore) => {
+    const check = canSkip(board, c, actingId);
+    const r = check.ok ? await store.skip(c, actingId, today) : check;
+    setActionError(r.ok ? null : r.error);
+  };
+
   const save = async (draft: ChoreDraft): Promise<SaveResult> => {
     const v = validateDraft(board, draft);
     if (!v.ok) return { ok: false, error: "Fix the highlighted fields.", fieldErrors: v.errors };
@@ -242,6 +278,7 @@ function Board({
     onComplete: complete,
     onEdit: (id: string) => setForm({ kind: "edit", id }),
     onDelete: remove,
+    onSkip: skipTurnOf,
   };
 
   return (

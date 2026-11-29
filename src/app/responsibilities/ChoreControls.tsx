@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { assigneeOf, canComplete, canEdit, formatDay, NOTE_MAX } from "@/lib/chores/rotation";
+import { assigneeOf, canComplete, canEdit, canSkip, formatDay, NOTE_MAX } from "@/lib/chores/rotation";
 import type { Chore, ChoreBoard } from "@/lib/chores/types";
 import base from "../settlement/settlement.module.css";
 import type { Result } from "./ResponsibilitiesApp";
@@ -14,6 +14,8 @@ export type CardProps = {
   onComplete: (c: Chore, note: string) => Promise<Result>;
   onEdit: (id: string) => void;
   onDelete: (c: Chore) => void;
+  /** Creator or Admin, rotating chores only: pass the turn on without it being done. */
+  onSkip: (c: Chore) => void;
 };
 
 /**
@@ -105,32 +107,65 @@ export function CompleteControl({ chore, board, actingId, today, onComplete }: {
   );
 }
 
-/** Edit / delete, for whoever added the chore or an Admin. Delete asks first, like expenses. */
-export function ChoreActions({ chore, board, actingId, onEdit, onDelete }: { chore: Chore } & CardProps) {
-  const [confirming, setConfirming] = useState(false);
+/**
+ * Skip turn / edit / delete, for whoever added the chore or an Admin. Skip and delete ask first, like
+ * deleting an expense.
+ */
+export function ChoreActions({ chore, board, actingId, onEdit, onDelete, onSkip }: { chore: Chore } & CardProps) {
+  const [confirming, setConfirming] = useState<"skip" | "delete" | null>(null);
   if (!canEdit(board, chore, actingId)) return null;
-  return confirming ? (
+  const upName = board.members.find((m) => m.id === assigneeOf(chore))?.name ?? "this person";
+  const whose = assigneeOf(chore) === actingId ? "your" : `${upName}'s`;
+
+  if (confirming === "skip") {
+    return (
+      <span className={base.actions}>
+        <button
+          type="button"
+          className={`${base.btn} ${base.btnPrimary}`}
+          onClick={() => {
+            setConfirming(null);
+            onSkip(chore);
+          }}
+        >
+          Skip {whose} turn
+        </button>
+        <button type="button" className={base.btn} onClick={() => setConfirming(null)}>
+          Cancel
+        </button>
+      </span>
+    );
+  }
+  if (confirming === "delete") {
+    return (
+      <span className={base.actions}>
+        <button
+          type="button"
+          className={`${base.btn} ${base.btnDanger}`}
+          onClick={() => {
+            setConfirming(null);
+            onDelete(chore);
+          }}
+        >
+          Delete chore and its history
+        </button>
+        <button type="button" className={base.btn} onClick={() => setConfirming(null)}>
+          Keep
+        </button>
+      </span>
+    );
+  }
+  return (
     <span className={base.actions}>
-      <button
-        type="button"
-        className={`${base.btn} ${base.btnDanger}`}
-        onClick={() => {
-          setConfirming(false);
-          onDelete(chore);
-        }}
-      >
-        Delete chore and its history
-      </button>
-      <button type="button" className={base.btn} onClick={() => setConfirming(false)}>
-        Keep
-      </button>
-    </span>
-  ) : (
-    <span className={base.actions}>
+      {canSkip(board, chore, actingId).ok && (
+        <button type="button" className={base.btn} onClick={() => setConfirming("skip")}>
+          Skip turn
+        </button>
+      )}
       <button type="button" className={base.btn} onClick={() => onEdit(chore.id)}>
         Edit
       </button>
-      <button type="button" className={base.btn} onClick={() => setConfirming(true)}>
+      <button type="button" className={base.btn} onClick={() => setConfirming("delete")}>
         Delete
       </button>
     </span>

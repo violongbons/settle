@@ -24,12 +24,15 @@ export function choreFixture(key: string, today: string): ChoreBoard | null {
       { id: "plants", title: "Water the plants", kind: "fixed", intervalDays: 7, order: ["priya"], currentIndex: 0, dueDate: d(1), createdBy: "priya" },
     ],
     completions: [
-      { id: "c1", choreId: "trash", memberId: "sam", completedOn: d(-7) },
-      { id: "c2", choreId: "recycling", memberId: "you", completedOn: d(-5) },
-      { id: "c3", choreId: "dishes", memberId: "priya", completedOn: d(-4), note: "swapped with Devon this week" },
-      { id: "c4", choreId: "plants", memberId: "priya", completedOn: d(-4) },
-      { id: "c5", choreId: "dishes", memberId: "you", completedOn: d(-11) },
-      { id: "c6", choreId: "bathroom", memberId: "devon", completedOn: d(-16) },
+      // Sam's turn ran 2 days late; Devon's bathroom turn was skipped by Alex (who added it). dueOn gives the lateness.
+      { id: "c1", choreId: "trash", memberId: "sam", completedOn: d(-5), dueOn: d(-7), kind: "done", recordedBy: "sam" },
+      { id: "c2", choreId: "recycling", memberId: "you", completedOn: d(-5), dueOn: d(-5), kind: "done", recordedBy: "you" },
+      { id: "c3", choreId: "dishes", memberId: "priya", completedOn: d(-4), dueOn: d(-4), kind: "done", recordedBy: "priya", note: "swapped with Devon this week" },
+      { id: "c4", choreId: "plants", memberId: "priya", completedOn: d(-4), dueOn: d(-6), kind: "done", recordedBy: "priya" },
+      { id: "c7", choreId: "bathroom", memberId: "devon", completedOn: d(-9), dueOn: d(-16), kind: "skipped", recordedBy: "you" },
+      { id: "c5", choreId: "dishes", memberId: "you", completedOn: d(-11), dueOn: d(-11), kind: "done", recordedBy: "you" },
+      // Saved before 0009: no due date, so no lateness shown.
+      { id: "c6", choreId: "bathroom", memberId: "priya", completedOn: d(-30) },
     ],
     notifications: [
       { id: "n1", kind: "your_turn", choreId: "trash", body: "It's your turn: Trash & bins, due today.", read: false, createdAt: `${d(-7)}T18:00:00Z` },
