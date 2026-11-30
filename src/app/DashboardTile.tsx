@@ -2,11 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./dashboard.module.css";
 
-/** live: real data. empty: built or planned, nothing yet. warn/error: needs attention. later: v1.1+. */
-export type TileState = "live" | "empty" | "warn" | "error" | "later";
+/** live: real data. empty: built, nothing yet. warn/error: needs attention. */
+export type TileState = "live" | "empty" | "warn" | "error";
 
 const STATE_CLASS: Partial<Record<TileState, string>> = {
-  later: styles.later,
   warn: styles.warn,
   error: styles.error,
 };
@@ -23,7 +22,7 @@ export default function DashboardTile({
   state: TileState;
   /** Small caps line above the body, e.g. "No bills yet". */
   label?: string;
-  /** Omit for features that aren't built yet. */
+  /** Omit when the tile has no page to link to. */
   href?: string;
   linkText?: string;
   children: ReactNode;
@@ -36,7 +35,6 @@ export default function DashboardTile({
     >
       <div className={styles.tileHead}>
         <h3 className={styles.tileTitle}>{title}</h3>
-        {state === "later" && <span className={styles.badge}>Coming later</span>}
       </div>
       <div className={styles.tileBody}>
         {label && <span className={styles.stateLabel}>{label}</span>}

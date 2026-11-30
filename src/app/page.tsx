@@ -107,7 +107,7 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
         </DashboardTile>
         <DashboardTile title="Household conventions" state="live" label="Defaults in use">
           Equal expense sharing with Admin and Member roles. Nothing to configure to get started;
-          exemptions and custom roles are optional.
+          exemptions are optional.
           {ledger.exemptions.length > 0 && (
             <>
               {" "}
@@ -117,16 +117,6 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
               in effect.
             </>
           )}
-        </DashboardTile>
-      </ul>
-
-      <h2 className={styles.sectionTitle}>Later</h2>
-      <ul className={styles.grid}>
-        <DashboardTile title="Household chat" state="later">
-          A place for household talk, separate from your social group chat.
-        </DashboardTile>
-        <DashboardTile title="Advanced settings" state="later">
-          Deeper customization for households that want it.
         </DashboardTile>
       </ul>
     </>
