@@ -48,7 +48,7 @@ async function CalendarContent({ searchParams }: { searchParams: SearchParams })
       <div className={`${base.state} ${base.error}`} role="alert" data-state="load-error">
         <span className={base.stateLabel}>Couldn&apos;t load the calendar</span>
         {ledger.message}{" "}
-        {ledger.config ? "Check that .env.local has your Supabase URL and key, then reload." : "Reload to try again."}
+        {ledger.config ? "Check that .env.local has your Supabase URL and key, then stop and restart npm run dev." : "Reload to try again."}
       </div>
     );
   }

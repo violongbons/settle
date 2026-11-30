@@ -5,9 +5,15 @@ export class SupabaseConfigError extends Error {}
 export function supabaseEnv(): { url: string; key: string } {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) {
+  if (!url || !key || url.startsWith("YOUR_") || key.startsWith("YOUR_")) {
     throw new SupabaseConfigError(
-      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY. Copy .env.example to .env.local and fill in your Supabase project's values."
+      "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY. Copy .env.example to .env.local, replace the placeholders with your Supabase project's values, then restart npm run dev."
+    );
+  }
+  // Supabase throws an uncaught error on a malformed URL, so catch it here as a setup problem instead.
+  if (!/^https?:\/\/[^\s"']+$/.test(url)) {
+    throw new SupabaseConfigError(
+      "NEXT_PUBLIC_SUPABASE_URL in .env.local isn't a web address. It should look like https://yourproject.supabase.co, with no quotes or spaces. Fix it, then restart npm run dev."
     );
   }
   return { url, key };

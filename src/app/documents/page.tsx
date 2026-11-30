@@ -38,7 +38,7 @@ async function DocumentsContent({ searchParams }: { searchParams: SearchParams }
       <div className={`${base.state} ${base.error}`} role="alert" data-state="load-error">
         <span className={base.stateLabel}>Couldn&apos;t load notes and documents</span>
         {result.message}{" "}
-        {result.config ? "Check that .env.local has your Supabase URL and key, then reload." : "Reload to try again."}
+        {result.config ? "Check that .env.local has your Supabase URL and key, then stop and restart npm run dev." : "Reload to try again."}
       </div>
     );
   }

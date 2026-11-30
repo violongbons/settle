@@ -89,7 +89,7 @@ There is no `components/` directory yet. `supabase/` holds the SQL migration and
 
 ## Running it locally
 
-See the README's ["Running this project"](../README.md#running-this-project) section — that's the canonical install/run instructions, not duplicated here to avoid drift.
+See the README's ["Run it"](../README.md#run-it) section — that's the canonical install/run instructions, not duplicated here to avoid drift.
 
 ## Open questions
 

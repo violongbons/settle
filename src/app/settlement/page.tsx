@@ -38,7 +38,7 @@ async function SettlementContent({ searchParams }: { searchParams: SearchParams 
       <div className={`${styles.state} ${styles.error}`} role="alert" data-state="load-error">
         <span className={styles.stateLabel}>Couldn&apos;t load your household</span>
         {result.message}{" "}
-        {result.config ? "Check that .env.local has your Supabase URL and key, then reload." : "Reload to try again."}
+        {result.config ? "Check that .env.local has your Supabase URL and key, then stop and restart npm run dev." : "Reload to try again."}
       </div>
     );
   }
