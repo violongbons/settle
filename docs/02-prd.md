@@ -44,7 +44,7 @@ These are qualitative success signals, not measured KPIs — there's no usage da
 
 ### 6.1 In scope for v1 (MVP)
 
-Prioritized around the core loop: set up a household → log/split expenses with exceptions → track chores on a rotation → get reminded about bills → settle up. This is a recommended cut based on what the concept brief calls out as the primary pitch (expenses + rotating duties); it should be confirmed with the user before implementation starts.
+Prioritized around the core loop: set up a household → log/split expenses with exceptions → track chores on a rotation → get reminded about bills → settle up. **This is the final v1 scope: v1 feature work closed on 2026-11-29.** Anything listed here that wasn't fully built (noted in section 7 and in `docs/backlog.md`) moves to a later version along with everything in 6.2.
 
 | # | Feature | Backlog story |
 | --- | --- | --- |
@@ -57,15 +57,18 @@ Prioritized around the core loop: set up a household → log/split expenses with
 | 7 | Household calendar, read-only (moved up from v1.1+ during build) | Story 9 |
 | 8 | Notes & documents (moved up from v1.1+ and rescoped during build) | Story 8 |
 
-### 6.2 Proposed for later (v1.1+)
+### 6.2 Deferred to later versions (v1.1+)
 
-These extend Settle beyond the core expense/chore loop into general household coordination. They're valuable but not required to prove the core job-to-be-done, and some (chat) directly touch the concept brief's open question about whether they're additive or just a worse group chat.
+v1 is feature-complete. Everything below, and any other feature not built in v1, is pushed to a later version. Some of these extend Settle beyond the core expense/chore loop into general household coordination; they're valuable but not required to prove the core job-to-be-done, and some (chat) directly touch the concept brief's open question about whether they're additive or just a worse group chat. Others are the unbuilt parts of v1 stories.
 
 | # | Feature | Backlog story |
 | --- | --- | --- |
 | 9 | Advanced customization controls | Story 2 |
 | 10 | Household chat & communication | Story 5 |
 | 11 | Custom calendar events and per-event notifications (the parts of Story 9 not in v1) | Story 9 |
+| 12 | Email or push notifications for chore turns and bill reminders (v1 is in-app only) | Stories 6, 7 |
+| 13 | Photo proof when marking a chore done (v1 takes notes only) | Story 7 |
+| 14 | Custom household conventions: a separate Conventions section, custom roles and permissions, and a rules summary sent to members (v1 has equal splits, Admin/Member roles and per-category exemptions) | Story 10 |
 
 ### 6.3 Non-goals
 
@@ -78,7 +81,7 @@ These extend Settle beyond the core expense/chore loop into general household co
 Full acceptance criteria for each story live in `docs/backlog.md`; this section summarizes intent and calls out anything the PRD adds or clarifies. If a future request contradicts what's below, that's a signal to revisit this doc, not to guess.
 
 ### 7.1 Household Setup & Conventions (Story 10)
-Creating a household defaults to equal expense sharing and two roles (Admin, Member) so it's usable immediately. Deeper convention setup (per-category defaults, opt-outs, custom roles) is optional and separate from basic setup — a household can skip it entirely and rely on defaults.
+Creating a household defaults to equal expense sharing and two roles (Admin, Member) so it's usable immediately. Deeper convention setup (per-category defaults, opt-outs, custom roles) is optional and separate from basic setup — a household can skip it entirely and rely on defaults. In v1, per-person category opt-outs exist as exemptions (7.3); the separate Conventions section and custom roles are deferred to a later version (6.2).
 
 ### 7.2 Quick Start with Default Settings (Story 1)
 First launch must not gate core actions (create household, invite members, log an expense, log a chore) behind a multi-step wizard. Configuration is available, never required, on day one.
@@ -92,7 +95,7 @@ Any shared expense category (groceries, utilities, etc.) can have per-person exe
 On request, Settle produces a net-balance summary per person ("Person A owes Person B $247") from the household's expense and exemption history. Balances within a small threshold (e.g., $5) can be flagged as forgivable rather than requiring exact settlement; only the person owed the balance can forgive it. A household with too little history (< 3 months) should be warned rather than shown a misleadingly precise number. Balances above the threshold are paid outside Settle and marked settled, and only by the person who was paid (added during build). Settled and forgiven balances are saved for the whole household and drop off the summary; when none are left it reads "All squared up." (An earlier "Reset balances" step was removed during build: once forgiving was saved, every resolved balance already leaves the list, so there was nothing left to reset.)
 
 ### 7.5 Responsibility Tracker with Rotation (Story 7)
-Shows the current rotation order, who completed the last cycle, and whose turn it is now. Marking a task complete advances rotation automatically and notifies the next person; optional notes/photos can be attached as proof. Non-rotating (fixed) duties are supported as a distinct assignment type that still tracks completion but doesn't auto-advance. A task can't be marked complete ahead of its due date. Only the person whose turn it is can mark it done; the date check applies to rotating duties, while fixed duties can be marked done any time (added during build). For now notifications are in-app only (a banner on the home and Responsibilities pages); email delivery comes once there's a verified sending domain and hosting. Proof is a text note; photos are a follow-up. Each chore also lists its upcoming turns, and they appear on the Calendar (7.10). Overdue turns (added during build): an overdue chore stays with its person and is marked overdue; the history shows how many days late each turn was done; and the person who added a rotating chore, or an Admin, can skip a stalled turn so it passes to the next person (the skipped person is told, and the skip is recorded in the history). There are no overdue reminders yet; they need a scheduler, like bill reminders (7.6).
+Shows the current rotation order, who completed the last cycle, and whose turn it is now. Marking a task complete advances rotation automatically and notifies the next person; optional notes can be attached as proof (photo proof is deferred to a later version, 6.2). Non-rotating (fixed) duties are supported as a distinct assignment type that still tracks completion but doesn't auto-advance. A task can't be marked complete ahead of its due date. Only the person whose turn it is can mark it done; the date check applies to rotating duties, while fixed duties can be marked done any time (added during build). For now notifications are in-app only (a banner on the home and Responsibilities pages); email delivery comes once there's a verified sending domain and hosting. Proof is a text note; photos are a follow-up. Each chore also lists its upcoming turns, and they appear on the Calendar (7.10). Overdue turns (added during build): an overdue chore stays with its person and is marked overdue; the history shows how many days late each turn was done; and the person who added a rotating chore, or an Admin, can skip a stalled turn so it passes to the next person (the skipped person is told, and the skip is recorded in the history). There are no overdue reminders yet; they need a scheduler, like bill reminders (7.6).
 
 ### 7.6 Bills & Subscriptions Tracking (Story 6)
 Recurring bills/subscriptions are listed by due date with an assigned owner and a cost split. Reminders (e.g., 1 week / 1 day before) trigger notifications and can be snoozed. One-time expenses are distinguished from recurring ones and don't generate future reminders. Overdue bills stay visible, marked overdue rather than disappearing. Added during build: marking a bill paid adds it to the expenses (paid by the bill's owner, split the way the bill says, amount editable because utilities vary), so balances include it without a second entry; only the owner can mark it paid or snooze it, and anyone can add a bill while its creator or an Admin edits it. Bills repeat monthly, every 3 months or yearly. Reminders are in-app only for now, like chore notifications: a "Bills to pay" banner for the owner on the home and Bills pages from the first reminder point until it's paid or snoozed, with the bill highlighted on the list. Email or push needs a sending domain, hosting and a scheduler (see 7.5). See `docs/decisions/0004`.

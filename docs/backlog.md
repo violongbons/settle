@@ -1,5 +1,7 @@
 # User Stories & Acceptance Criteria
 
+*v1 feature work closed on 2026-11-29. Stories 2 and 5, and every criterion marked deferred or partly met below, are pushed to later versions (see `docs/02-prd.md` 6.2).*
+
 ---
 
 ## Story 1: Quick Start with Default Settings
@@ -19,6 +21,8 @@
 ---
 
 ## Story 2: Advanced Customization Controls
+
+*Deferred to a later version (v1.1+).*
 
 **Story:** As a user who plans to use this app daily, I want access to granular customization controls across all aspects of the app, so that I can tailor every feature, layout, and behavior to match my exact workflow and preferences.
 
@@ -69,6 +73,8 @@
 
 ## Story 5: Household Chat & Communication
 
+*Deferred to a later version (v1.1+).*
+
 **Story:** As a user who is good friends with their roommates, I want to have a space to communicate about household issues separate from our social groupchat, so that I can keep communicating household responsibilities separate from communicating socially.
 
 ### Acceptance Criteria
@@ -93,7 +99,7 @@
 
 - [x] Given I navigate to "Bills & Subscriptions", when I view the page, then I see a list of all recurring costs organized by due date with the ability to assign responsibility and divide up costs
 - [x] Given I have added a recurring bill, when I set reminder notifications (1 week before, 1 day before, etc.), then those reminders are saved
-- [ ] Given a recurring bill is approaching its due date, when the reminder trigger time arrives, then the assigned person receives a push notification and the bill is highlighted — *partly met: the bill is highlighted and the assigned person sees an in-app "Bills to pay" banner; push/email waits on a sending domain, hosting and a scheduler (docs/decisions/0004)*
+- [ ] Given a recurring bill is approaching its due date, when the reminder trigger time arrives, then the assigned person receives a push notification and the bill is highlighted — *partly met: the bill is highlighted and the assigned person sees an in-app "Bills to pay" banner; push/email is deferred to a later version; it needs a sending domain, hosting and a scheduler (docs/decisions/0004)*
 - [x] Given a reminder has been triggered, when I choose to snooze it, then the reminder is postponed
 - [x] Given I add a one-time expense, when I mark it as "one-time", then it appears only on the calendar without creating future reminders after that date passes
 - [x] Given I have multiple recurring bills, when a bill is past its due date, then it is still shown but marked as overdue rather than upcoming (negative case)
@@ -111,10 +117,10 @@
 ### Acceptance Criteria
 
 - [x] Given I view the "Responsibilities" tab, when I access the page, then I see the rotation order clearly displayed with who completed it last and whose turn it is this week
-- [ ] Given it is my turn for a rotating duty, when my turn arrives, then I receive a notification and the task appears on the calendar — *partly met: in-app notification, and turns appear on each chore's "upcoming turns" list and the Calendar (Story 9); email delivery waits on a verified sending domain and hosting*
+- [ ] Given it is my turn for a rotating duty, when my turn arrives, then I receive a notification and the task appears on the calendar — *partly met: in-app notification, and turns appear on each chore's "upcoming turns" list and the Calendar (Story 9); email delivery is deferred to a later version; it needs a verified sending domain and hosting*
 - [x] Given it is my turn, when I attempt to mark it complete before the due date, then I am blocked from doing so (negative case)
 - [x] Given a roommate completes their responsibility, when they mark it as "done", then the system automatically advances to the next person in rotation with a notification sent
-- [ ] Given I complete a responsibility, when I mark it done, then I can add optional notes/photos as proof — *partly met: notes work; photos are a follow-up (needs Supabase Storage)*
+- [ ] Given I complete a responsibility, when I mark it done, then I can add optional notes/photos as proof — *partly met: notes work; photos are deferred to a later version*
 - [x] Given the household has non-rotating duties, when I create fixed assignments, then the system still tracks completion dates but does not automatically cycle to the next person
 
 ### Evidence
@@ -169,10 +175,10 @@
 
 - [ ] Given I am creating a household, when I create it, then I can quickly add members by email or invite link
 - [ ] Given I create a new household, when the system initializes it, then it defaults to "equal expense sharing" and basic member roles (Admin, Member) so the app is immediately usable
-- [ ] Given I am configuring conventions, when I navigate to the "Household Conventions" section, then it is separate from basic setup
+- [ ] Given I am configuring conventions, when I navigate to the "Household Conventions" section, then it is separate from basic setup — *deferred to a later version*
 - [ ] Given I am in Household Conventions, when I customize which expense categories are shared by default (groceries, utilities, internet, etc.), then I can specify which members can opt out of specific categories without breaking the system
-- [ ] Given I configure household conventions, when I set role types with specific permissions, then different roles have different access levels
-- [ ] Given I finish configuration, when all members receive notification, then they see a summary of the household's rules and their role
+- [ ] Given I configure household conventions, when I set role types with specific permissions, then different roles have different access levels — *deferred to a later version*
+- [ ] Given I finish configuration, when all members receive notification, then they see a summary of the household's rules and their role — *deferred to a later version*
 - [ ] Given I complete setup, when I try to proceed without defining conventions, then the app allows me to skip and use defaults (negative case)
 
 ### Evidence

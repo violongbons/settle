@@ -18,11 +18,12 @@ Requirements live in [docs/02-prd.md](docs/02-prd.md), which is the source of tr
 | Email sign-in, households, invite links | `/login`, `/`, `/join/<token>` | Built |
 | Expenses with per-category exemptions (Stories 3, 11) | `/settlement` | Built |
 | Settlement summary, settle up, forgive small balances (Story 4) | `/settlement` | Built |
-| Responsibilities: rotating and fixed chores, skipping stalled turns (Story 7) | `/responsibilities` | Built; notifications are in-app only, proof is notes only (no photos yet) |
+| Responsibilities: rotating and fixed chores, skipping stalled turns (Story 7) | `/responsibilities` | Built; notifications are in-app only, proof is notes only |
 | Bills & subscriptions: due dates, paying into expenses, snoozable reminders (Story 6) | `/bills` | Built; reminders are in-app only |
-| Calendar: bills, chore turns, expenses and settle-ups by month (Story 9) | `/calendar` | Built, read-only (custom events are v1.1+) |
+| Calendar: bills, chore turns, expenses and settle-ups by month (Story 9) | `/calendar` | Built, read-only |
 | Notes & documents: shared notes and PDF uploads (Story 8) | `/documents` | Built |
-| Household conventions, advanced settings, chat | — | Not started (several are v1.1+) |
+
+v1 is feature-complete. Everything else, including household chat, advanced settings, custom conventions and roles, custom calendar events, email/push notifications and photo proof for chores, is deferred to later versions (see [PRD section 6.2](docs/02-prd.md)).
 
 ## Status
 
