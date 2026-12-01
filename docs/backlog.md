@@ -99,7 +99,7 @@
 
 - [x] Given I navigate to "Bills & Subscriptions", when I view the page, then I see a list of all recurring costs organized by due date with the ability to assign responsibility and divide up costs
 - [x] Given I have added a recurring bill, when I set reminder notifications (1 week before, 1 day before, etc.), then those reminders are saved
-- [ ] Given a recurring bill is approaching its due date, when the reminder trigger time arrives, then the assigned person receives a push notification and the bill is highlighted — *partly met: the bill is highlighted and the assigned person sees an in-app "Bills to pay" banner; push/email is deferred to a later version; it needs a sending domain, hosting and a scheduler (docs/decisions/0004)*
+- [ ] Given a recurring bill is approaching its due date, when the reminder trigger time arrives, then the assigned person receives a push notification and the bill is highlighted — *partly met: the bill is highlighted and the assigned person sees an in-app "Bills to pay" banner; push is deferred to a later version and needs hosting and a scheduler (docs/decisions/0004); email isn't planned, as there's no sending domain (docs/decisions/0006)*
 - [x] Given a reminder has been triggered, when I choose to snooze it, then the reminder is postponed
 - [x] Given I add a one-time expense, when I mark it as "one-time", then it appears only on the calendar without creating future reminders after that date passes
 - [x] Given I have multiple recurring bills, when a bill is past its due date, then it is still shown but marked as overdue rather than upcoming (negative case)
@@ -117,7 +117,7 @@
 ### Acceptance Criteria
 
 - [x] Given I view the "Responsibilities" tab, when I access the page, then I see the rotation order clearly displayed with who completed it last and whose turn it is this week
-- [ ] Given it is my turn for a rotating duty, when my turn arrives, then I receive a notification and the task appears on the calendar — *partly met: in-app notification, and turns appear on each chore's "upcoming turns" list and the Calendar (Story 9); email delivery is deferred to a later version; it needs a verified sending domain and hosting*
+- [ ] Given it is my turn for a rotating duty, when my turn arrives, then I receive a notification and the task appears on the calendar — *partly met: in-app notification, and turns appear on each chore's "upcoming turns" list and the Calendar (Story 9); push delivery is deferred to a later version and needs hosting; email isn't planned, as there's no sending domain (docs/decisions/0006)*
 - [x] Given it is my turn, when I attempt to mark it complete before the due date, then I am blocked from doing so (negative case)
 - [x] Given a roommate completes their responsibility, when they mark it as "done", then the system automatically advances to the next person in rotation with a notification sent
 - [ ] Given I complete a responsibility, when I mark it done, then I can add optional notes/photos as proof — *partly met: notes work; photos are deferred to a later version*
@@ -173,7 +173,7 @@
 
 ### Acceptance Criteria
 
-- [ ] Given I am creating a household, when I create it, then I can quickly add members by email or invite link
+- [ ] Given I am creating a household, when I create it, then I can quickly add members by email or invite link — *met by invite link: the household's invite code, shared as a link or typed in; invitees join with no email (docs/decisions/0006). Adding by email isn't built*
 - [ ] Given I create a new household, when the system initializes it, then it defaults to "equal expense sharing" and basic member roles (Admin, Member) so the app is immediately usable
 - [ ] Given I am configuring conventions, when I navigate to the "Household Conventions" section, then it is separate from basic setup — *deferred to a later version*
 - [ ] Given I am in Household Conventions, when I customize which expense categories are shared by default (groceries, utilities, internet, etc.), then I can specify which members can opt out of specific categories without breaking the system

@@ -13,6 +13,7 @@ import { formatDate, formatUSD } from "@/lib/settlement/format";
 import type { Ledger } from "@/lib/settlement/types";
 import AddMember from "./AddMember";
 import CreateHousehold from "./CreateHousehold";
+import DeviceCodePanel from "./DeviceCodePanel";
 import DashboardTile from "./DashboardTile";
 import InvitePanel from "./InvitePanel";
 import styles from "./dashboard.module.css";
@@ -54,7 +55,9 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
   }
   // proxy.ts normally redirects first; this covers a session that expired mid-request.
   if (result.status === "signed-out") redirect("/login?next=%2F");
-  if (result.status === "no-household") return <CreateHousehold email={result.email} />;
+  if (result.status === "no-household") {
+    return result.anonymous ? <NoHouseholdOnDevice /> : <CreateHousehold email={result.email} />;
+  }
 
   const { ledger } = result;
   // Fixture ledgers have no roles or viewer: treat the first member as Admin, as before.
@@ -88,6 +91,12 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
             <AddMember householdId={ledger.householdId} />
           </>
         )}
+        {result.source === "supabase" && ledger.viewerId && (
+          <DeviceCodePanel
+            forSelf={result.anonymous ? { id: ledger.viewerId } : null}
+            others={viewerIsAdmin ? ledger.members.filter((m) => m.joined && m.id !== ledger.viewerId) : []}
+          />
+        )}
       </header>
 
       <TurnBanner chores={chores} />
@@ -120,6 +129,31 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
         </DashboardTile>
       </ul>
     </>
+  );
+}
+
+/**
+ * Signed in without an email (0012) but in no household: they left, or their member moved to another
+ * device. They can't create a household without an email, so point them at a code instead.
+ */
+function NoHouseholdOnDevice() {
+  return (
+    <section className={styles.onboard} data-state="no-household-anonymous">
+      <p className={styles.eyebrow}>Welcome to Settle</p>
+      <h1 className={styles.title}>This device isn&apos;t in a household</h1>
+      <p className={styles.meta}>
+        If you moved to a new device, this one was signed out of the household. To join again, get an
+        invite code or a new device code from your household.
+      </p>
+      <p>
+        <Link href="/join" className={styles.link}>
+          Enter a code
+        </Link>
+      </p>
+      <p className={styles.meta}>
+        Setting up your own household needs an email: sign out (top right), then sign in with your email.
+      </p>
+    </section>
   );
 }
 

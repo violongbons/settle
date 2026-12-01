@@ -226,7 +226,8 @@
   font-size: 14px;
 }
 
-.field input {
+.field input,
+.field select {
   font: inherit;
   font-size: 16px; /* 16px stops iOS zooming into the field */
   padding: 8px;
@@ -303,4 +304,12 @@
 
 .invite .linkBtn {
   padding: 0;
+}
+
+/* Invite and new device codes (ABCD-EFGH). */
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  user-select: all;
 }

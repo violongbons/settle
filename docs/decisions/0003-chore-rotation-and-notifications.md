@@ -1,7 +1,7 @@
 # 0003 · Chore rotation rules and in-app notifications
 
 **Date.** 2026-11-29
-**Status.** Decided
+**Status.** Decided. Update 2026-12-01: there will be no sending domain ([0006](0006-join-with-a-code.md)), and members who join with a code have no email, so "email once there's a domain" below won't happen. Push is the remaining way to reach people outside the app.
 
 **Context.** Story 7 asks for rotating chores that show whose turn it is and who did it last, advance automatically when someone marks their turn done, notify the next person, accept notes or photos as proof, and refuse a turn marked done before its due date. Fixed duties stay with one person. 0001 said reminders would go out by email in v1. But the Resend account has no verified sending domain yet (mail only reaches the account owner), the app isn't hosted anywhere, and nothing runs on a schedule. The Calendar (Story 9) is v1.1+ in the PRD.
 

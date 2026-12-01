@@ -2,8 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext, supabaseEnv } from "./env";
 
-/** Reachable while signed out. */
-const PUBLIC_PATHS = ["/login", "/auth/"];
+/** Reachable while signed out. /join is where people without an account enter a code (0012). */
+const PUBLIC_PATHS = ["/login", "/auth/", "/join"];
 
 /** Dev-only query params that swap in sample data (see each feature's data.ts). */
 const FIXTURE_PARAMS = ["ledger", "chores", "bills", "calendar", "docs"];

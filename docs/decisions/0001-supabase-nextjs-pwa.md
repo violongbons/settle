@@ -1,7 +1,7 @@
 # 0001 · Supabase and Next.js as a PWA
 
 **Date.** 2026-10-20
-**Status.** Decided. Invites changed from email to links in [0002](0002-auth-and-membership.md); chore notifications are in-app for now, not email, per [0003](0003-chore-rotation-and-notifications.md).
+**Status.** Decided. Invites changed from email to links in [0002](0002-auth-and-membership.md); chore notifications are in-app for now, not email, per [0003](0003-chore-rotation-and-notifications.md). Email to members is off the table entirely since [0006](0006-join-with-a-code.md): there will be no sending domain, and only household creators have an email on file.
 
 **Context.** Settle is a shared household ledger and chore rotation dashboard for groups of 2–5 roommates. Every member of a household has to see the same expenses, exemptions, chores, and bills, including entries they didn't create, and nobody outside the household can see any of it. The app needs accounts and invites, Admin and Member roles, relational data (splits, per-category exemptions, rotations), balances that stay accurate, and email reminders for bills. It doesn't need camera or location access in v1. Roommates may use it on their phones, so it has to work well on mobile.
 

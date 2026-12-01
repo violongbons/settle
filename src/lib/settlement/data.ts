@@ -12,9 +12,13 @@ const FIXTURES: Record<string, Ledger> = {
 };
 
 export type LedgerSource =
-  | { status: "ok"; source: "fixture" | "supabase"; key: string; ledger: Ledger }
-  /** Signed in but not in a household yet: show the create-household form. */
-  | { status: "no-household"; email: string | null }
+  /** `anonymous`: the viewer joined with a code, no email (0012). Always false for fixtures. */
+  | { status: "ok"; source: "fixture" | "supabase"; key: string; ledger: Ledger; anonymous: boolean }
+  /**
+   * Signed in but not in a household: show the create-household form, or, for an account with no
+   * email (it can't create one), a prompt to enter a code.
+   */
+  | { status: "no-household"; email: string | null; anonymous: boolean }
   | { status: "signed-out" }
   | { status: "error"; message: string; config: boolean };
 
@@ -26,7 +30,7 @@ export type LedgerSource =
  */
 export async function getLedger(fixtureKey?: string): Promise<LedgerSource> {
   if (process.env.NODE_ENV !== "production" && fixtureKey && FIXTURES[fixtureKey]) {
-    return { status: "ok", source: "fixture", key: fixtureKey, ledger: FIXTURES[fixtureKey] };
+    return { status: "ok", source: "fixture", key: fixtureKey, ledger: FIXTURES[fixtureKey], anonymous: false };
   }
   let user;
   try {
@@ -36,7 +40,7 @@ export async function getLedger(fixtureKey?: string): Promise<LedgerSource> {
     return { status: "error", message: e instanceof Error ? e.message : "Couldn't check your sign-in.", config: isConfigProblem(e) };
   }
   const r = await loadLedger(createClient);
-  if (r.status === "no-household") return { status: "no-household", email: user.email };
+  if (r.status === "no-household") return { status: "no-household", email: user.email, anonymous: user.anonymous };
   if (r.status !== "ok") return r;
-  return { status: "ok", source: "supabase", key: "supabase", ledger: r.ledger };
+  return { status: "ok", source: "supabase", key: "supabase", ledger: r.ledger, anonymous: user.anonymous };
 }
