@@ -1,7 +1,7 @@
 # 0002 · Email sign-in, placeholder members, and invite links
 
 **Date.** 2026-11-17
-**Status.** Decided
+**Status.** Decided. The invite and "register first, then join" parts are replaced by [0006](0006-join-with-a-code.md): invitees now join with a code and no email.
 
 **Context.** Story 1 says someone should be using Settle within 30 seconds of opening it, with no setup wizard. Story 10 says a new household starts with equal splits and Admin/Member roles, and that members join "by email or invite link." The PRD's biggest risk is adoption: one enthusiastic person sets Settle up and the rest of the household never keeps it current. Roommates will mostly use it on their phones, often as a PWA added to the home screen (0001). Before this, the app had no accounts at all: a "Demo user" dropdown chose who you were, and the database let anyone with the public key read and write everything.
 

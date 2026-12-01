@@ -15,7 +15,7 @@ Requirements live in [docs/02-prd.md](docs/02-prd.md), which is the source of tr
 
 | Feature | Where | Status |
 | --- | --- | --- |
-| Email sign-in, households, invite links | `/login`, `/`, `/join/<token>` | Built |
+| Email sign-in for the household creator, households, invite codes (roommates join with no email) | `/login`, `/`, `/join`, `/join/<code>` | Built |
 | Expenses with per-category exemptions (Stories 3, 11) | `/settlement` | Built |
 | Settlement summary, settle up, forgive small balances (Story 4) | `/settlement` | Built |
 | Responsibilities: rotating and fixed chores, skipping stalled turns (Story 7) | `/responsibilities` | Built; notifications are in-app only, proof is notes only |
@@ -23,7 +23,7 @@ Requirements live in [docs/02-prd.md](docs/02-prd.md), which is the source of tr
 | Calendar: bills, chore turns, expenses and settle-ups by month (Story 9) | `/calendar` | Built, read-only |
 | Notes & documents: shared notes and PDF uploads (Story 8) | `/documents` | Built |
 
-v1 is feature-complete. Everything else, including household chat, advanced settings, custom conventions and roles, custom calendar events, email/push notifications and photo proof for chores, is deferred to later versions (see [PRD section 6.2](docs/02-prd.md)).
+v1 is feature-complete. Everything else, including household chat, advanced settings, custom conventions and roles, custom calendar events, push notifications and photo proof for chores, is deferred to later versions (see [PRD section 6.2](docs/02-prd.md)).
 
 ## Status
 
@@ -56,13 +56,13 @@ At [supabase.com/dashboard](https://supabase.com/dashboard), click **New project
 
 ### 3. Set up the database
 
-In your project, open **SQL Editor** in the left sidebar. For each file in [`supabase/migrations/`](supabase/migrations/), **in order** from `0001_init.sql` to `0011_notes_documents.sql`: open the file in this repo, copy everything in it, paste it into a new SQL Editor query, and click **Run**. Each one should say "Success. No rows returned". Running them out of order fails, because later files build on earlier ones.
+In your project, open **SQL Editor** in the left sidebar. For each file in [`supabase/migrations/`](supabase/migrations/), **in order** from `0001_init.sql` to `0012_join_with_code.sql`: open the file in this repo, copy everything in it, paste it into a new SQL Editor query, and click **Run**. Each one should say "Success. No rows returned". Running them out of order fails, because later files build on earlier ones.
 
 ### 4. Set up sign-in
 
-Settle signs people in with an emailed link or code. In the Supabase dashboard:
+Whoever creates a household signs in with an emailed link or code. Everyone they invite joins with an invite code and no email (see [decision 0006](docs/decisions/0006-join-with-a-code.md)). In the Supabase dashboard:
 
-1. **Authentication → Sign In / Providers → Email:** make sure Email is enabled. It is by default.
+1. **Authentication → Sign In / Providers:** make sure **Email** is enabled (it is by default), and turn on **Allow anonymous sign-ins**. That second setting is what lets roommates join without an email; without it, joining says it isn't switched on.
 2. **Authentication → URL Configuration:** set **Site URL** to `http://localhost:3000`, and add `http://localhost:3000/**` under **Redirect URLs**.
 3. **Authentication → Emails → Magic Link:** replace the message body with the following, and save:
    ```html
@@ -72,7 +72,7 @@ Settle signs people in with an emailed link or code. In the Supabase dashboard:
    ```
    Paste the same body into the **Confirm signup** template, which is what first-time sign-ins use.
 
-Skipping step 3 still mostly works, but the emailed link only opens in the same browser that asked for it, and there's no code to type instead. Supabase's built-in email sender allows only a few emails per hour. That's fine for trying Settle out; for more, set up your own sender under **Authentication → Emails → SMTP Settings**.
+Skipping step 3 still mostly works, but the emailed link only opens in the same browser that asked for it, and there's no code to type instead. Supabase's built-in email sender allows only a few emails per hour, and only the household creator gets emails, so that's usually enough. For more, set up your own sender under **Authentication → Emails → SMTP Settings**. A sender with no verified domain (like Resend's `onboarding@resend.dev`) only delivers to its own account's address, which is fine as long as that's the creator's.
 
 ### 5. Add your keys
 
@@ -97,19 +97,23 @@ Never use the **secret** or **service_role** key here. It skips all of Settle's 
 npm run dev
 ```
 
-Open http://localhost:3000, sign in with your email, and create a household. To add roommates, use **Add a roommate** or send an invite link from the home page.
+Open http://localhost:3000, sign in with your email, and create a household. To add roommates, use **Add a roommate**, then make an invite code on the home page and paste the invite message in your group chat. Roommates open the link (or go to `/join` and type the code), pick their name and press **Join without an email**.
+
+To try it as several people on one computer, open the invite link in a private window or a different browser profile for each one. Each window is a separate roommate. If one moves to another browser or phone, **Use Settle on another device** on the home page makes a code that moves them over.
 
 ### If something goes wrong
 
 - **The page says "Missing NEXT_PUBLIC_SUPABASE_URL…" or "isn't a web address":** `.env.local` is missing, still has the placeholders, or the values are in `.env.example` by mistake. Fix it, then **stop the app (Ctrl+C) and run `npm run dev` again.** Next.js only reads `.env.local` when it starts, so reloading the page isn't enough.
 - **"relation … does not exist" or other database errors:** a migration from step 3 was skipped or run out of order.
+- **Joining says it "isn't switched on":** turn on **Allow anonymous sign-ins** (step 4.1).
+- **A roommate cleared their browser or lost their phone:** they joined without an email, so an Admin uses **Help someone move to a new phone** on the home page and sends them the code.
 - **The sign-in email never arrives:** check spam, and wait if you've requested several, since the built-in sender's hourly limit may be used up. If the link leads to an error page, recheck step 4.2.
 - **`npm: command not found`, or errors during `npm install`:** check that `node -v` says v24.
 - **The app opened on port 3001 instead of 3000:** another copy is already running. Stop it, or add `http://localhost:3001/**` to Redirect URLs.
 
 ### Tests
 
-There's no automated test suite yet. `npm run lint` checks the code. The SQL scripts in `supabase/dev/` (`rls-check.sql`, `chores-check.sql`, `bills-check.sql` and `docs-check.sql`) check the database security rules: sign in and add a second member to your household first, then run each one in the SQL Editor. Every line of their output should say PASS.
+`node --import ./tests/setup.mjs --test tests/*.test.ts` runs the acceptance-criteria tests in `tests/` (no database needed). `npm run lint` checks the code. The SQL scripts in `supabase/dev/` (`rls-check.sql`, `chores-check.sql`, `bills-check.sql`, `docs-check.sql` and `join-check.sql`) check the database security rules: sign in and add a second member to your household first, then run each one in the SQL Editor. Every line of their output should say PASS.
 
 ### Sample data (optional)
 

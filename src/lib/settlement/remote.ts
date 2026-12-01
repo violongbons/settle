@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "../supabase/client";
 import { isConfigProblem } from "../supabase/env";
 import { failed, type WriteResult } from "../supabase/writes";
+import { isCode, normalizeCode } from "./codes";
 import type { Category, Expense, Ledger, Payment, Role } from "./types";
 
 export type { WriteResult };
@@ -213,8 +214,13 @@ const HOUSEHOLD_ERRORS: Record<string, string> = {
   already_in_household: "You're already in a household. Reload to see it.",
   not_admin: "Only an admin can add people to this household.",
   duplicate_name: "Someone in this household already has that name. Try adding a last initial.",
-  invite_unavailable: "This invite link no longer works. Ask whoever sent it for a new one.",
+  invite_unavailable: "This invite code no longer works. Ask whoever sent it for a new one.",
   name_taken: "Someone just claimed that name. Pick another, or join as someone new.",
+  // 0012_join_with_code.sql
+  needs_email: "You joined without an email, so you can't create a household. Sign out, then sign in with your email to make one.",
+  not_joined: "They haven't joined yet. Send them the invite code instead.",
+  has_email: "They sign in with their email, so they don't need a code. They can sign in on any device.",
+  code_unavailable: "This code no longer works. Codes work once, for 24 hours. Ask for a new one.",
 };
 
 function householdError(what: string, e: unknown, migration = "0003_membership.sql"): { ok: false; error: string } {
@@ -252,44 +258,50 @@ export async function addMember(householdId: string, name: string): Promise<Writ
   }
 }
 
-// ---- invites (0004_invites.sql) ----
+// ---- invites and new device codes (0004_invites.sql, 0012_join_with_code.sql) ----
 
 type Db = () => SupabaseClient | Promise<SupabaseClient>;
 
-export type Invite = { token: string; expiresAt: string };
+/** `code` is stored form (ABCDEFGH); show it with formatCode(). */
+export type Invite = { code: string; expiresAt: string };
 
-/** Admin only. The household's working invite link, or null if there isn't one. */
+const JOIN_MIGRATION = "0012_join_with_code.sql";
+
+/** Admin only. The household's working invite code, or null if there isn't one. */
 export async function activeInvite(getDb: Db, householdId: string): Promise<WriteResult<Invite | null>> {
   try {
     const { data, error } = await (await getDb()).rpc("active_invite", { h: householdId });
     if (error) throw error;
-    const row = (data as { token: string; expires_at: string }[])[0];
-    return { ok: true, value: row ? { token: row.token, expiresAt: row.expires_at } : null };
+    const row = (data as { code?: string; expires_at: string }[])[0];
+    // Before 0012 the function returns a uuid token instead; say which migration fixes it.
+    if (row && !row.code) throw { code: "PGRST202" };
+    return { ok: true, value: row ? { code: row.code!, expiresAt: row.expires_at } : null };
   } catch (err) {
-    return householdError("load the invite link", err, "0004_invites.sql");
+    return householdError("load the invite code", err, JOIN_MIGRATION);
   }
 }
 
-/** Admin only. Makes a new link and turns off the old one. */
+/** Admin only. Makes a new code and turns off the old one. */
 export async function createInvite(householdId: string): Promise<WriteResult<Invite>> {
   try {
     const { data, error } = await (await client()).rpc("create_invite", { h: householdId });
     if (error) throw error;
-    const row = (data as { token: string; expires_at: string }[])[0];
-    return { ok: true, value: { token: row.token, expiresAt: row.expires_at } };
+    const row = (data as { code?: string; expires_at: string }[])[0];
+    if (!row?.code) throw { code: "PGRST202" };
+    return { ok: true, value: { code: row.code, expiresAt: row.expires_at } };
   } catch (err) {
-    return householdError("make an invite link", err, "0004_invites.sql");
+    return householdError("make an invite code", err, JOIN_MIGRATION);
   }
 }
 
-/** Admin only. Turns off the household's invite link. */
+/** Admin only. Turns off the household's invite code. */
 export async function revokeInvites(householdId: string): Promise<WriteResult> {
   try {
     const { error } = await (await client()).rpc("revoke_invites", { h: householdId });
     if (error) throw error;
     return { ok: true, value: undefined };
   } catch (err) {
-    return householdError("turn off the invite link", err, "0004_invites.sql");
+    return householdError("turn off the invite code", err, "0004_invites.sql");
   }
 }
 
@@ -304,13 +316,11 @@ export type InvitePreview =
       placeholders: { id: string; name: string }[];
     };
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** What the join page shows. A malformed token is just "invalid", without asking the database. */
-export async function invitePreview(getDb: Db, token: string): Promise<WriteResult<InvitePreview>> {
-  if (!UUID_RE.test(token)) return { ok: true, value: { status: "invalid" } };
+/** What the join page shows for an invite code. Works signed out. A malformed code is "invalid" without asking the database. */
+export async function invitePreview(getDb: Db, code: string): Promise<WriteResult<InvitePreview>> {
+  if (!isCode(code)) return { ok: true, value: { status: "invalid" } };
   try {
-    const { data, error } = await (await getDb()).rpc("invite_preview", { t: token });
+    const { data, error } = await (await getDb()).rpc("invite_preview", { c: normalizeCode(code) });
     if (error) throw error;
     const d = data as {
       status: "ok" | "invalid" | "expired" | "revoked";
@@ -331,47 +341,118 @@ export async function invitePreview(getDb: Db, token: string): Promise<WriteResu
       },
     };
   } catch (err) {
-    return householdError("check the invite link", err, "0004_invites.sql");
+    return householdError("check the code", err, JOIN_MIGRATION);
   }
 }
 
-/** The token in a "/join/<token>" path, or null. */
-export function inviteTokenFromPath(path: string): string | null {
-  const m = /^\/join\/([^/?#]+)$/.exec(path);
-  return m && UUID_RE.test(m[1]) ? m[1] : null;
+export type DeviceCodePreview =
+  | { status: "invalid" | "expired" | "used" }
+  | { status: "ok"; memberName: string; householdName: string; callerInHousehold: boolean };
+
+/** What the join page shows for a new device code. Works signed out. */
+export async function deviceCodePreview(getDb: Db, code: string): Promise<WriteResult<DeviceCodePreview>> {
+  if (!isCode(code)) return { ok: true, value: { status: "invalid" } };
+  try {
+    const { data, error } = await (await getDb()).rpc("device_code_preview", { c: normalizeCode(code) });
+    if (error) throw error;
+    const d = data as {
+      status: "ok" | "invalid" | "expired" | "used";
+      member_name?: string;
+      household_name?: string;
+      caller_in_household?: boolean;
+    };
+    if (d.status !== "ok") return { ok: true, value: { status: d.status } };
+    return {
+      ok: true,
+      value: {
+        status: "ok",
+        memberName: d.member_name!,
+        householdName: d.household_name!,
+        callerInHousehold: !!d.caller_in_household,
+      },
+    };
+  } catch (err) {
+    return householdError("check the code", err, JOIN_MIGRATION);
+  }
 }
 
 /**
- * For the sign-in page: the invited household's name, readable while signed out (0006). Null when
- * the link doesn't work or anything fails; the page then uses generic wording, never an error.
+ * Makes sure this browser has a session, signing in anonymously (no email) if it hasn't.
+ * Only called when someone presses Join, never on page load, so link previews in a group chat
+ * don't create accounts.
  */
-export async function inviteHouseholdName(getDb: Db, token: string): Promise<string | null> {
-  try {
-    const { data, error } = await (await getDb()).rpc("invite_household_name", { t: token });
-    return error ? null : ((data as string | null) ?? null);
-  } catch {
-    return null;
-  }
+async function ensureSession(db: SupabaseClient): Promise<void> {
+  const { data } = await db.auth.getClaims();
+  if (data?.claims) return;
+  const { error } = await db.auth.signInAnonymously();
+  if (error) throw error;
 }
 
-/** Join by claiming a placeholder (`claimMemberId`) or as someone new (`newName`). */
+/** Messages for errors while joining, on top of HOUSEHOLD_ERRORS. */
+function joinError(what: string, err: unknown): { ok: false; error: string } {
+  const e = err as { code?: string; hint?: string };
+  if (e?.code === "anonymous_provider_disabled") {
+    return {
+      ok: false,
+      error:
+        "Joining with a code isn't switched on for this Settle project yet. Whoever set it up needs to turn on anonymous sign-ins in Supabase (see the README).",
+    };
+  }
+  if (e?.code === "over_request_rate_limit") {
+    return { ok: false, error: "Too many people joined from this network in the last hour. Try again later." };
+  }
+  if (e?.hint === "already_in_household") {
+    return {
+      ok: false,
+      error: "This device is already signed in to a household. Sign out first, then open the code again.",
+    };
+  }
+  return householdError(what, err, JOIN_MIGRATION);
+}
+
+/** Join by claiming a placeholder (`claimMemberId`) or as someone new (`newName`). Signs in anonymously first if needed. */
 export async function acceptInvite(
-  token: string,
+  code: string,
   join: { claimMemberId: string } | { newName: string },
 ): Promise<WriteResult> {
   try {
-    const { error } = await (await client()).rpc("accept_invite", {
-      t: token,
+    const db = await client();
+    await ensureSession(db);
+    const { error } = await db.rpc("accept_invite", {
+      c: normalizeCode(code),
       claim_member: "claimMemberId" in join ? join.claimMemberId : null,
       new_name: "newName" in join ? join.newName : null,
     });
     if (error) throw error;
     return { ok: true, value: undefined };
   } catch (err) {
+    return joinError("join the household", err);
+  }
+}
+
+/** Use a new device code: moves its member onto this browser. Signs in anonymously first if needed. */
+export async function redeemDeviceCode(code: string): Promise<WriteResult> {
+  try {
+    const db = await client();
+    await ensureSession(db);
+    const { error } = await db.rpc("redeem_device_code", { c: normalizeCode(code) });
+    if (error) throw error;
+    return { ok: true, value: undefined };
+  } catch (err) {
+    return joinError("move to this device", err);
+  }
+}
+
+/** For yourself, or (Admins) for anyone who joined without an email. Turns off their previous code. */
+export async function createDeviceCode(memberId: string): Promise<WriteResult<Invite>> {
+  try {
+    const { data, error } = await (await client()).rpc("create_device_code", { m: memberId });
+    if (error) throw error;
+    const row = (data as { code: string; expires_at: string }[])[0];
+    return { ok: true, value: { code: row.code, expiresAt: row.expires_at } };
+  } catch (err) {
     const hint = (err as { hint?: string })?.hint;
-    if (hint === "already_in_household") {
-      return { ok: false, error: "You're already in another household. Settle supports one household per person for now." };
-    }
-    return householdError("join the household", err, "0004_invites.sql");
+    if (hint === "not_admin") return { ok: false, error: "Only an admin can make a code for someone else." };
+    return householdError("make a new device code", err, JOIN_MIGRATION);
   }
 }

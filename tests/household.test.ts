@@ -7,7 +7,8 @@ import { hasAnything } from "../src/lib/calendar/events";
 import { validateDraft as validateChore } from "../src/lib/chores/rotation";
 import { calculateSettlement, computeTotals, participantsFor, splitCents } from "../src/lib/settlement/calculate";
 import { createExpense, validateDraft as validateExpense } from "../src/lib/settlement/expenses";
-import { activeInvite, inviteTokenFromPath } from "../src/lib/settlement/remote";
+import { formatCode, isCode, normalizeCode } from "../src/lib/settlement/codes";
+import { activeInvite, invitePreview } from "../src/lib/settlement/remote";
 import { billBoard, choreBoard, ledger, members, owedBy } from "./helpers";
 
 /** A household right after creation: just the creator (Admin), nothing configured. */
@@ -50,15 +51,31 @@ describe("Story 1: Quick start with default settings", () => {
 });
 
 describe("Story 10: Household setup & conventions", () => {
-  test("AC1: members can be added with an invite link", () => {
-    // Adding by email isn't built; the invite link is. The database call is faked here.
-    const token = "0b6c1f0e-7a2d-4c3e-9f10-2a5b6c7d8e9f";
-    const db = { rpc: async () => ({ data: [{ token, expires_at: "2026-12-15T00:00:00Z" }], error: null }) } as unknown as SupabaseClient;
-    return activeInvite(() => db, "house-1").then((r) => {
-      assert.deepEqual(r, { ok: true, value: { token, expiresAt: "2026-12-15T00:00:00Z" } });
-      assert.equal(inviteTokenFromPath(`/join/${token}`), token);
-      assert.equal(inviteTokenFromPath("/join/not-a-token"), null);
-    });
+  test("AC1: members can be added with an invite link", async () => {
+    // Adding by email isn't built; the invite code is, shared as a link or typed (0012). The database is faked.
+    const code = "7K3QM9XA";
+    const db = { rpc: async () => ({ data: [{ code, expires_at: "2026-12-15T00:00:00Z" }], error: null }) } as unknown as SupabaseClient;
+    assert.deepEqual(await activeInvite(() => db, "house-1"), { ok: true, value: { code, expiresAt: "2026-12-15T00:00:00Z" } });
+    assert.equal(formatCode(code), "7K3Q-M9XA");
+  });
+
+  test("AC1: invite codes forgive how people type them", () => {
+    assert.equal(normalizeCode(" 7k3q-m9xa "), "7K3QM9XA", "spaces, dash, lower case");
+    assert.equal(normalizeCode("ABOI-L000"), "AB011000", "O reads as 0, I and L as 1");
+    assert.equal(isCode("7K3Q-M9XA"), true);
+    assert.equal(isCode("7K3Q-M9X"), false, "one character short");
+    assert.equal(isCode("7K3Q-M9XU"), false, "U isn't in the alphabet");
+  });
+
+  test("AC1 (negative): a malformed code is refused without asking the database", async () => {
+    const db = { rpc: async () => assert.fail("shouldn't reach the database") } as unknown as SupabaseClient;
+    assert.deepEqual(await invitePreview(() => db, "ABC-123"), { ok: true, value: { status: "invalid" } });
+  });
+
+  test("AC1 (error): an invite code check that fails says so", async () => {
+    const db = { rpc: async () => ({ data: null, error: { message: "boom" } }) } as unknown as SupabaseClient;
+    const r = await invitePreview(() => db, "7K3QM9XA");
+    assert.equal(r.ok, false);
   });
 
   test("AC2: a new household defaults to equal expense sharing", () => {

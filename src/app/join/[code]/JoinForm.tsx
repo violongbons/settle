@@ -13,13 +13,16 @@ const NEW = "new";
  * or join as someone new. With no placeholders it's just a name field.
  */
 export default function JoinForm({
-  token,
+  code,
   placeholders,
   email,
+  signedIn,
 }: {
-  token: string;
+  code: string;
   placeholders: { id: string; name: string }[];
   email: string | null;
+  /** Signed out: pressing Join signs this browser in without an email first (acceptInvite). */
+  signedIn: boolean;
 }) {
   const router = useRouter();
   const [choice, setChoice] = useState<string>(placeholders.length > 0 ? "" : NEW);
@@ -38,7 +41,7 @@ export default function JoinForm({
     }
     setBusy(true);
     setError(null);
-    const r = await acceptInvite(token, choice === NEW ? { newName: newName.trim() } : { claimMemberId: choice });
+    const r = await acceptInvite(code, choice === NEW ? { newName: newName.trim() } : { claimMemberId: choice });
     if (!r.ok) {
       setError(r.error);
       setBusy(false);
@@ -98,7 +101,7 @@ export default function JoinForm({
         </p>
       )}
       <button type="submit" className={`${styles.btn} ${styles.btnPrimary}`} disabled={busy}>
-        {busy ? "Joining…" : "Join household"}
+        {busy ? "Joining…" : signedIn ? "Join household" : "Join without an email"}
       </button>
       {placeholders.length > 0 && (
         <p className={styles.note}>

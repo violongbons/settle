@@ -1,8 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/supabase/env";
-import { inviteHouseholdName, inviteTokenFromPath } from "@/lib/settlement/remote";
-import { createClient, getSignedInUser } from "@/lib/supabase/server";
+import { getSignedInUser } from "@/lib/supabase/server";
 import LoginForm from "./LoginForm";
 import styles from "./login.module.css";
 
@@ -51,23 +51,14 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
     );
   }
 
-  // Arrived from an invite link while signed out: say where they're headed and that email is all it takes.
-  const inviteToken = inviteTokenFromPath(next);
-  const invitedTo = inviteToken ? await inviteHouseholdName(createClient, inviteToken) : null;
+  // Chose "sign in first" on an invite (0012): they go straight back to it afterwards.
+  const fromInvite = next.startsWith("/join/");
 
   return (
     <>
-      {inviteToken ? (
+      {fromInvite ? (
         <p className={styles.sub} data-state="invite">
-          {invitedTo ? (
-            <>
-              Sign in to join <strong>{invitedTo}</strong>.
-            </>
-          ) : (
-            "Sign in to accept your invite."
-          )}{" "}
-          New to Settle? Just enter your email. Confirming it creates your account, then you&apos;ll go
-          straight back to the invite.
+          Sign in with your email, then you&apos;ll go straight back to the invite.
         </p>
       ) : (
         <p className={styles.sub}>Your household&apos;s shared ledger. Sign in with your email, no password needed.</p>
@@ -86,6 +77,11 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
         </div>
       )}
       <LoginForm next={next} />
+      {!fromInvite && (
+        <p className={styles.note} data-state="code-entry">
+          Got a code from your household? <Link href="/join">Enter it here</Link>, no email needed.
+        </p>
+      )}
     </>
   );
 }

@@ -200,3 +200,10 @@
   color: var(--door);
   text-decoration: underline;
 }
+
+/* Invite and new device codes (ABCD-EFGH): easier to read back and type. */
+.codeInput input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

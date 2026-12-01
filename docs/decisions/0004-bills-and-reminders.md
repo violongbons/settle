@@ -1,7 +1,7 @@
 # 0004 · Bills, paying them into the ledger, and in-app reminders
 
 **Date.** 2026-11-29
-**Status.** Decided
+**Status.** Decided. Update 2026-12-01: email reminders won't happen; there will be no sending domain and most members have no email ([0006](0006-join-with-a-code.md)). Reminders outside the app would be push.
 
 **Context.** Story 6 asks for recurring bills listed by due date with someone responsible and a cost split, reminders (1 week before, 1 day before) that notify that person and highlight the bill, snoozing, one-time bills that don't create future reminders, and overdue bills that stay visible. Bills were the last unbuilt v1 feature. The constraints from 0003 still hold: no verified email domain, no hosting, and nothing that runs on a schedule.
 
