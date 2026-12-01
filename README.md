@@ -35,12 +35,15 @@ Next.js (TypeScript, App Router) with Supabase as the backend. See [docs/03-arch
 
 ## Run it
 
+These steps take a brand-new computer to a working copy of Settle on `http://localhost:3000`. The first setup takes about 15 minutes. After that, starting the app is just `npm run dev`.
+
 **You need:**
 
-- **Node.js 24** (comes with npm 11). With [nvm](https://github.com/nvm-sh/nvm), run `nvm install` in the repo folder and it reads the version from `.nvmrc`. Any other way of installing Node 24 works too. Check with `node -v`.
-- **A free [Supabase](https://supabase.com) account.** Settle stores its data and handles sign-in there, so you'll create your own project for it below.
+- **Git**, to download the code. Check with `git --version`. On a Mac, running that command offers to install it if it's missing.
+- **Node.js 24** (comes with npm 11). With [nvm](https://github.com/nvm-sh/nvm), run `nvm install` in the repo folder after step 1 and it reads the version from `.nvmrc`. Any other way of installing Node 24 works too. Check with `node -v`.
+- **A free [Supabase](https://supabase.com) account.** Settle keeps its data and handles sign-in there. You'll create your own project in step 2, so you don't need access to anyone else's.
 
-The first setup takes about 15 minutes. After that, starting the app is just `npm run dev`.
+> **Just want to look around first?** Do step 1, run `npm run dev`, and open http://localhost:3000/settlement?ledger=full. Sample data works without a Supabase project (see [Sample data](#sample-data-optional)). The home page will say it's missing `NEXT_PUBLIC_SUPABASE_URL` until you finish step 5. That's expected.
 
 ### 1. Get the code and install it
 
@@ -50,29 +53,42 @@ cd settle
 npm install
 ```
 
+`npm install` takes about a minute. It ends with a few warnings: "vulnerabilities" (in development tools, not in the app) and "install scripts not yet covered by allowScripts". Both are expected and you can ignore them. Only a line starting with `npm error` means something went wrong.
+
 ### 2. Create a Supabase project
 
-At [supabase.com/dashboard](https://supabase.com/dashboard), click **New project**, give it any name, set a database password (you won't need it for Settle), pick a region near you, and wait a minute or two for it to finish setting up.
+At [supabase.com/dashboard](https://supabase.com/dashboard), click **New project**. Give it any name, set a database password (Settle doesn't use it, but save it somewhere), pick a region near you, and wait a minute or two for it to finish setting up.
 
 ### 3. Set up the database
 
-In your project, open **SQL Editor** in the left sidebar. For each file in [`supabase/migrations/`](supabase/migrations/), **in order** from `0001_init.sql` to `0012_join_with_code.sql`: open the file in this repo, copy everything in it, paste it into a new SQL Editor query, and click **Run**. Each one should say "Success. No rows returned". Running them out of order fails, because later files build on earlier ones.
+The files in [`supabase/migrations/`](supabase/migrations/) create Settle's tables and security rules. They have to run **in order**, `0001` through `0012`, because each one builds on the ones before it.
+
+1. In your project, open **SQL Editor** in the left sidebar and start a new query.
+2. Copy all the migrations at once. From the `settle` folder:
+   - **Mac:** `cat supabase/migrations/*.sql | pbcopy`
+   - **Windows (PowerShell):** `Get-Content supabase/migrations/*.sql | Set-Clipboard`
+   - **Anything else:** open each file from `0001_init.sql` to `0012_join_with_code.sql` in order and copy it into the query. You can paste them all into one query or run them one at a time.
+3. Paste into the query and click **Run**. Supabase may warn that the query has destructive operations. That's expected: the query replaces some of its own earlier security rules. Confirm and run it anyway. It should finish with "Success. No rows returned".
+
+Only run the migrations once per project. Running them a second time fails with "already exists" errors.
 
 ### 4. Set up sign-in
 
-Whoever creates a household signs in with an emailed link or code. Everyone they invite joins with an invite code and no email (see [decision 0006](docs/decisions/0006-join-with-a-code.md)). In the Supabase dashboard:
+The person who creates a household signs in with an emailed link or code. Everyone they invite joins with an invite code and no email (see [decision 0006](docs/decisions/0006-join-with-a-code.md)). In the Supabase dashboard:
 
-1. **Authentication → Sign In / Providers:** make sure **Email** is enabled (it is by default), and turn on **Allow anonymous sign-ins**. That second setting is what lets roommates join without an email; without it, joining says it isn't switched on.
+1. **Authentication → Sign In / Providers:** make sure **Email** is enabled (it is by default), and turn on **Allow anonymous sign-ins**. That setting lets roommates join without an email. If it's off, joining says it isn't switched on.
 2. **Authentication → URL Configuration:** set **Site URL** to `http://localhost:3000`, and add `http://localhost:3000/**` under **Redirect URLs**.
-3. **Authentication → Emails → Magic Link:** replace the message body with the following, and save:
+3. **Authentication → Emails:** open the **Magic Link** template, replace the message body with this, and save:
    ```html
    <h2>Sign in to Settle</h2>
    <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Sign in</a></p>
    <p>Or enter this code: <strong>{{ .Token }}</strong></p>
    ```
-   Paste the same body into the **Confirm signup** template, which is what first-time sign-ins use.
+   Then paste the same body into the **Confirm signup** template, which Supabase uses for someone's first sign-in.
 
-Skipping step 3 still mostly works, but the emailed link only opens in the same browser that asked for it, and there's no code to type instead. Supabase's built-in email sender allows only a few emails per hour, and only the household creator gets emails, so that's usually enough. For more, set up your own sender under **Authentication → Emails → SMTP Settings**. A sender with no verified domain (like Resend's `onboarding@resend.dev`) only delivers to its own account's address, which is fine as long as that's the creator's.
+Step 4.3 is optional but recommended. Without it, the emailed link only works in the browser that asked for it, and there's no code to type instead.
+
+Supabase's built-in email sender only allows a few emails per hour. Only household creators get emails, so that's usually enough for trying it out. To send more, set up your own sender under **Authentication → Emails → SMTP Settings**. A sender with no verified domain, like Resend's `onboarding@resend.dev`, only delivers to its own account's address, so use that address to sign in.
 
 ### 5. Add your keys
 
@@ -80,16 +96,21 @@ Skipping step 3 still mostly works, but the emailed link only opens in the same 
 cp .env.example .env.local
 ```
 
-Open **`.env.local`** in your editor (not `.env.example`, which is the template that gets committed) and replace both placeholders with your project's values:
+Open **`.env.local`** (not `.env.example`) and replace both placeholders with your project's values:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://yourproject.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-publishable-key
 ```
 
-Find them in the Supabase dashboard under **Project Settings** (the gear icon at the bottom of the sidebar): the URL is under **Data API**, and the key is the **publishable** key under **API Keys** (the **anon** key on the *Legacy API keys* tab also works). Older dashboards show both on one **Settings → API** page. No quotes or spaces around the values.
+Find them in the Supabase dashboard under **Project Settings** (the gear icon at the bottom of the sidebar):
 
-Never use the **secret** or **service_role** key here. It skips all of Settle's security rules, and anything starting with `NEXT_PUBLIC_` is sent to the browser. `.env.local` is ignored by git, so your values stay on your computer.
+- **URL:** under **Data API**.
+- **Key:** the **publishable** key under **API Keys**. The **anon** key on the *Legacy API keys* tab works too.
+
+Older dashboards show both on one **Settings → API** page. Don't put quotes or spaces around the values.
+
+Never use the **secret** or **service_role** key here. It skips all of Settle's security rules, and anything starting with `NEXT_PUBLIC_` is sent to the browser. Git ignores `.env.local`, so your keys stay on your computer.
 
 ### 6. Start it
 
@@ -97,18 +118,25 @@ Never use the **secret** or **service_role** key here. It skips all of Settle's 
 npm run dev
 ```
 
-Open http://localhost:3000, sign in with your email, and create a household. To add roommates, use **Add a roommate**, then make an invite code on the home page and paste the invite message in your group chat. Roommates open the link (or go to `/join` and type the code), pick their name and press **Join without an email**.
+If the app was already running, stop it (Ctrl+C) and run this again, because Next.js only reads `.env.local` when it starts.
 
-To try it as several people on one computer, open the invite link in a private window or a different browser profile for each one. Each window is a separate roommate. If one moves to another browser or phone, **Use Settle on another device** on the home page makes a code that moves them over.
+Open http://localhost:3000. You should see a sign-in page, not a "Missing NEXT_PUBLIC_SUPABASE_URL" message. Then:
+
+1. **Sign in** with your email, using the link or the code from the email.
+2. **Create a household.** You're its Admin.
+3. **Invite roommates.** Use **Add a roommate**, then make an invite code on the home page and paste the invite message into your group chat. Roommates open the link (or go to `/join` and type the code), pick their name, and press **Join without an email**.
+
+To try it as several people on one computer, open the invite link in a private window or a separate browser profile for each roommate. If a roommate switches to another browser or phone, they use **Use Settle on another device** on the home page to get a code that moves them over.
 
 ### If something goes wrong
 
-- **The page says "Missing NEXT_PUBLIC_SUPABASE_URL…" or "isn't a web address":** `.env.local` is missing, still has the placeholders, or the values are in `.env.example` by mistake. Fix it, then **stop the app (Ctrl+C) and run `npm run dev` again.** Next.js only reads `.env.local` when it starts, so reloading the page isn't enough.
-- **"relation … does not exist" or other database errors:** a migration from step 3 was skipped or run out of order.
+- **The page says "Missing NEXT_PUBLIC_SUPABASE_URL…" or "isn't a web address":** `.env.local` is missing, still has the placeholders, or your values went into `.env.example` by mistake. Fix it, then **stop the app (Ctrl+C) and run `npm run dev` again.** Reloading the page isn't enough.
+- **"relation … does not exist" or other database errors:** step 3 didn't finish. Check that all twelve migrations ran, in order.
+- **"already exists" when running migrations:** they've already been run on this project. If an earlier attempt stopped partway, the simplest fix is a fresh Supabase project.
 - **Joining says it "isn't switched on":** turn on **Allow anonymous sign-ins** (step 4.1).
 - **A roommate cleared their browser or lost their phone:** they joined without an email, so an Admin uses **Help someone move to a new phone** on the home page and sends them the code.
-- **The sign-in email never arrives:** check spam, and wait if you've requested several, since the built-in sender's hourly limit may be used up. If the link leads to an error page, recheck step 4.2.
-- **`npm: command not found`, or errors during `npm install`:** check that `node -v` says v24.
+- **The sign-in email never arrives:** check spam. If you've asked for several, wait, because the built-in sender's hourly limit may be used up. If the link opens an error page, recheck step 4.2.
+- **`npm: command not found`, or `npm error` lines during `npm install`:** check that `node -v` says v24.
 - **The app opened on port 3001 instead of 3000:** another copy is already running. Stop it, or add `http://localhost:3001/**` to Redirect URLs.
 
 ### Tests
