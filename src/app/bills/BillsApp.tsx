@@ -179,7 +179,6 @@ function RemoteApp({ seed, today }: { seed: BillBoard; today: string }) {
             }
           : null
       }
-      note="Changes are saved for the whole household; other people's changes appear when you return to this tab."
     />
   );
 }
@@ -197,7 +196,7 @@ function Board({
   today: string;
   store: Store;
   notice: Notice | null;
-  note: string;
+  note?: string;
 }) {
   // Signed in: you are your own member. Fixtures have no account, so they keep a demo-user picker.
   const [pickedId, setPickedId] = useState(board.members[0]?.id ?? "");
@@ -275,7 +274,7 @@ function Board({
             </select>
           </label>
         )}
-        <span className={base.note}>{note}</span>
+        {note && <span className={base.note}>{note}</span>}
       </div>
 
       {notice && (
@@ -289,7 +288,7 @@ function Board({
       <Notifications notifications={board.notifications} onMarkRead={store.markRead} urgent={{ kinds: ["bill_assigned"], label: "New for you" }} />
 
       <div className={base.sectionHead}>
-        <h2 className={base.h2}>Coming up</h2>
+        <h2 className={base.h2}>Coming Up</h2>
         {form === null && (
           <button type="button" className={`${base.btn} ${base.btnPrimary}`} onClick={() => setForm({ kind: "create" })}>
             Add a bill
@@ -323,11 +322,11 @@ function Board({
           )}
           {paid.length > 0 && (
             <>
-              <h2 className={`${base.h2} ${base.sectionHead}`}>Paid one-time bills</h2>
+              <h2 className={`${base.h2} ${base.sectionHead}`}>Paid One-Time Bills</h2>
               <BillList bills={paid} label="Paid one-time bills" {...listProps} />
             </>
           )}
-          <h2 className={`${base.h2} ${base.sectionHead}`}>Payment history</h2>
+          <h2 className={`${base.h2} ${base.sectionHead}`}>Payment History</h2>
           <PaymentHistory board={board} actingId={actingId} />
         </>
       )}

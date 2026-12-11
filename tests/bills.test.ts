@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { afterPayment, billStatus, canPay, dueDatesBetween, reminderActive, snoozeUntil, validateDraft, type BillDraft } from "../src/lib/bills/schedule";
-import { sharesFor } from "../src/lib/settlement/expenses";
-import { bill, billBoard, ledger, TODAY } from "./helpers";
+import { computeTotals } from "../src/lib/settlement/calculate";
+import { sharesFor, updateExpense } from "../src/lib/settlement/expenses";
+import { bill, billBoard, ledger, owedBy, TODAY } from "./helpers";
 
 const draft = (over: Partial<BillDraft> = {}): BillDraft => ({
   title: "Electric",
@@ -79,5 +80,22 @@ describe("Story 6: Bills & subscriptions tracking", () => {
     assert.equal(next.dueDate, "2026-12-20");
     assert.equal(next.snoozedUntil, undefined);
     assert.deepEqual(sharesFor(ledger(), b).map((s) => s.memberId), ["alex", "priya"]);
+  });
+});
+
+describe("Bills in the settlement summary", () => {
+  // pay_bill() adds the expense in the database (0010); these check what the settlement side does with it.
+  const paid = { id: "net-12", title: "Internet", date: TODAY, category: "internet" as const, payerId: "priya", enteredBy: "priya", amountCents: 6000, fromBill: true };
+
+  test("a paid bill counts in the balances like any other expense", () => {
+    const t = computeTotals(ledger({ expenses: [paid] }));
+    assert.equal(t.status, "ok");
+    if (t.status === "ok") for (const id of ["alex", "priya", "devon", "sam"]) assert.equal(owedBy(t.totals, id), 1500);
+  });
+
+  test("editing an expense that came from a bill keeps its Bill label", () => {
+    const r = updateExpense(ledger({ expenses: [paid] }), "priya", "net-12", { title: "Internet", amount: "64", date: TODAY, category: "internet", payerId: "priya" });
+    assert.equal(r.ok, true);
+    if (r.ok) assert.equal(r.ledger.expenses[0].fromBill, true);
   });
 });

@@ -37,7 +37,7 @@ export default function CreateHousehold({ email }: { email: string | null }) {
   return (
     <section className={styles.onboard} data-state="no-household">
       <p className={styles.eyebrow}>Welcome to Settle</p>
-      <h1 className={styles.title}>Set up your household</h1>
+      <h1 className={styles.title}>Set Up Your Household</h1>
       <p className={styles.meta}>
         Splits are equal and you&apos;ll be the Admin. You can add roommates and change any of this
         later.

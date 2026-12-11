@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { isConfigProblem } from "../supabase/env";
+import { errorText, isConfigProblem } from "../supabase/env";
 import { createClient, getSignedInUser } from "../supabase/server";
 import { choreFixture } from "./fixtures";
 import { loadChoreBoard } from "./remote";
@@ -31,7 +31,7 @@ export async function getChoreBoard(fixtureKey?: string): Promise<BoardSource> {
     user = await getSignedInUser();
     if (!user) return { status: "signed-out" };
   } catch (e) {
-    return { status: "error", message: e instanceof Error ? e.message : "Couldn't check your sign-in.", config: isConfigProblem(e) };
+    return { status: "error", message: errorText(e, "Couldn't check your sign-in."), config: isConfigProblem(e) };
   }
   const r = await loadChoreBoard(createClient);
   if (r.status === "no-household") return { status: "no-household", email: user.email };

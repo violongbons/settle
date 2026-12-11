@@ -139,7 +139,7 @@ function RemoteApp({ seed }: { seed: DocsBoard }) {
             }
           : null
       }
-      note="Everyone in the household can read these. Other people's changes appear when you return to this tab."
+      note="Everyone in the household can read these."
     />
   );
 }

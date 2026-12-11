@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { localToday } from "../chores/rotation";
-import { isConfigProblem } from "../supabase/env";
+import { errorText, isConfigProblem } from "../supabase/env";
 import { createClient, getSignedInUser } from "../supabase/server";
 import { billFixture } from "./fixtures";
 import { loadBillBoard } from "./remote";
@@ -31,7 +31,7 @@ export async function getBillBoard(fixtureKey?: string): Promise<BillSource> {
     user = await getSignedInUser();
     if (!user) return { status: "signed-out" };
   } catch (e) {
-    return { status: "error", message: e instanceof Error ? e.message : "Couldn't check your sign-in.", config: isConfigProblem(e) };
+    return { status: "error", message: errorText(e, "Couldn't check your sign-in."), config: isConfigProblem(e) };
   }
   const r = await loadBillBoard(createClient);
   if (r.status === "no-household") return { status: "no-household", email: user.email };

@@ -2,7 +2,7 @@ import Link from "next/link";
 import styles from "../login/login.module.css";
 import CodeForm from "./CodeForm";
 
-export const metadata = { title: "Enter a code · Settle" };
+export const metadata = { title: "Enter a Code · Settle" };
 
 /**
  * Where someone types an invite code or a new device code, e.g. inside the installed app, which

@@ -1,7 +1,7 @@
 # 0002 · Email sign-in, placeholder members, and invite links
 
 **Date.** 2026-11-17
-**Status.** Decided. The invite and "register first, then join" parts are replaced by [0006](0006-join-with-a-code.md): invitees now join with a code and no email.
+**Status.** Decided. The invite and "register first, then join" parts are replaced by [0006](0006-join-with-a-code.md): invitees now join with a code and no email. Update 2026-12-11: the 6-digit code needs the custom email template, and Supabase only allows editing templates on projects with custom SMTP. A project on Supabase's built-in sender (for example, a fresh setup on another computer) gets the default email instead: a link that only works in the browser that asked for it, and no code. Both work with the app as it is; see the README's sign-in step.
 
 **Context.** Story 1 says someone should be using Settle within 30 seconds of opening it, with no setup wizard. Story 10 says a new household starts with equal splits and Admin/Member roles, and that members join "by email or invite link." The PRD's biggest risk is adoption: one enthusiastic person sets Settle up and the rest of the household never keeps it current. Roommates will mostly use it on their phones, often as a PWA added to the home screen (0001). Before this, the app had no accounts at all: a "Demo user" dropdown chose who you were, and the database let anyone with the public key read and write everything.
 

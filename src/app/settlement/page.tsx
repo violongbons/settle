@@ -1,11 +1,12 @@
 import { Suspense } from "react";
+import { configHint } from "@/lib/supabase/env";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getLedger } from "@/lib/settlement/data";
 import SettlementApp from "./SettlementApp";
 import styles from "./settlement.module.css";
 
-export const metadata = { title: "Settlement summary · Settle" };
+export const metadata = { title: "Settlement Summary · Settle" };
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -15,7 +16,7 @@ export default function SettlementPage({ searchParams }: { searchParams: SearchP
       <Link href="/" className={styles.back}>
         ← Home
       </Link>
-      <h1 className={styles.title}>Expenses &amp; settlement</h1>
+      <h1 className={styles.title}>Expenses &amp; Settlement</h1>
       <Suspense
         fallback={
           <p className={styles.meta} role="status">
@@ -38,7 +39,7 @@ async function SettlementContent({ searchParams }: { searchParams: SearchParams 
       <div className={`${styles.state} ${styles.error}`} role="alert" data-state="load-error">
         <span className={styles.stateLabel}>Couldn&apos;t load your household</span>
         {result.message}{" "}
-        {result.config ? "Check that .env.local has your Supabase URL and key, then stop and restart npm run dev." : "Reload to try again."}
+        {result.config ? configHint() : "Reload to try again."}
       </div>
     );
   }

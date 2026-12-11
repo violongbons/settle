@@ -91,7 +91,7 @@ export default function ExpenseForm({
 
   return (
     <form className={`${styles.card} ${styles.form}`} onSubmit={submit} noValidate aria-label={initial ? "Edit expense" : "Add expense"}>
-      <h2 className={styles.h2}>{initial ? "Edit expense" : "Add an expense"}</h2>
+      <h2 className={styles.h2}>{initial ? "Edit Expense" : "Add an Expense"}</h2>
 
       <Field label="Label" error={errors.title}>
         {(f) => <input {...f} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Printer paper" />}

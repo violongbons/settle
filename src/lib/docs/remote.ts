@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "../supabase/client";
-import { isConfigProblem } from "../supabase/env";
+import { errorText, forUsers, isConfigProblem } from "../supabase/env";
 import { failed, type WriteResult } from "../supabase/writes";
 import type { Role } from "../settlement/types";
 import type { NoteDraft } from "./rules";
@@ -52,7 +52,7 @@ export async function loadDocsBoard(getDb: () => SupabaseClient | Promise<Supaba
       db.from("documents").select("id, title, file_path, size_bytes, uploaded_by, created_at").eq("household_id", h).order("created_at", { ascending: false }),
     ]);
     if (notes.error?.code === "PGRST205" || documents.error?.code === "PGRST205") {
-      throw new Error(`The notes and documents tables are missing. Run ${MIGRATION} in the Supabase SQL editor.`);
+      throw new Error(forUsers("Settle isn't fully set up yet. Try again later.", `The notes and documents tables are missing. Run ${MIGRATION} in the Supabase SQL editor.`));
     }
     for (const r of [household, members, notes, documents]) if (r.error) throw r.error;
 
@@ -91,19 +91,21 @@ export async function loadDocsBoard(getDb: () => SupabaseClient | Promise<Supaba
       },
     };
   } catch (e) {
-    const message = (e as { message?: string })?.message || "Couldn't reach the database.";
+    const message = errorText(e, "Something went wrong on Settle's end.");
     return { status: "error", message, config: isConfigProblem(e) };
   }
 }
 
 function storageMessage(e: { message?: string }): string {
-  if (/bucket not found/i.test(e.message ?? "")) return `The documents storage bucket is missing. Run ${MIGRATION} in the Supabase SQL editor.`;
-  return e.message || "Storage didn't answer.";
+  if (/bucket not found/i.test(e.message ?? "")) {
+    return forUsers("Settle isn't fully set up yet. Try again later.", `The documents storage bucket is missing. Run ${MIGRATION} in the Supabase SQL editor.`);
+  }
+  return errorText(e, "File storage didn't answer. Try again in a few minutes.");
 }
 
 function docsError(what: string, e: unknown): { ok: false; error: string } {
   const err = e as { code?: string; message?: string };
-  if (err?.code === "PGRST205") return { ok: false, error: `Couldn't ${what}: run ${MIGRATION} in the Supabase SQL editor first.` };
+  if (err?.code === "PGRST205") return { ok: false, error: `Couldn't ${what}: ${forUsers("Settle isn't fully set up yet. Try again later.", `run ${MIGRATION} in the Supabase SQL editor first.`)}` };
   return failed(what, e);
 }
 

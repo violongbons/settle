@@ -93,7 +93,16 @@ function PayControl({ bill, board, actingId, onPay }: { bill: Bill } & ListProps
   const [saving, setSaving] = useState(false);
   const amountId = useId();
 
-  if (!canPay(board, bill, actingId).ok) return null;
+  const allowed = canPay(board, bill, actingId);
+  if (!allowed.ok) {
+    // Someone else pays it: say who, so nobody wonders where the button went. Nothing to say once it's paid.
+    if (bill.paidOn) return null;
+    return (
+      <p className={base.note} data-state="pay-not-allowed">
+        {allowed.error}
+      </p>
+    );
+  }
 
   if (!open) {
     return (

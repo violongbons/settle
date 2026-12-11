@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { configHint } from "@/lib/supabase/env";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getBillBoard, type BillSource } from "@/lib/bills/data";
@@ -48,7 +49,7 @@ async function CalendarContent({ searchParams }: { searchParams: SearchParams })
       <div className={`${base.state} ${base.error}`} role="alert" data-state="load-error">
         <span className={base.stateLabel}>Couldn&apos;t load the calendar</span>
         {ledger.message}{" "}
-        {ledger.config ? "Check that .env.local has your Supabase URL and key, then stop and restart npm run dev." : "Reload to try again."}
+        {ledger.config ? configHint() : "Reload to try again."}
       </div>
     );
   }

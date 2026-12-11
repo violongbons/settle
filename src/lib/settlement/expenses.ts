@@ -105,8 +105,8 @@ export function updateExpense(ledger: Ledger, actorId: string, id: string, draft
   if (!("id" in owned)) return owned;
   const v = validateDraft(ledger, draft);
   if (!v.ok) return { ok: false, error: "Fix the highlighted fields.", fieldErrors: v.fieldErrors };
-  // enteredBy and id are never taken from the draft.
-  const updated: Expense = { ...v.fields, id: owned.id, enteredBy: owned.enteredBy };
+  // enteredBy and id are never taken from the draft; an expense from a bill stays labelled after an edit.
+  const updated: Expense = { ...v.fields, id: owned.id, enteredBy: owned.enteredBy, ...(owned.fromBill ? { fromBill: true } : {}) };
   return { ok: true, ledger: { ...ledger, expenses: ledger.expenses.map((x) => (x.id === id ? updated : x)) } };
 }
 

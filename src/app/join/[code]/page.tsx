@@ -8,7 +8,7 @@ import styles from "../../login/login.module.css";
 import JoinForm from "./JoinForm";
 import MoveDeviceForm from "./MoveDeviceForm";
 
-export const metadata = { title: "Join a household · Settle" };
+export const metadata = { title: "Join a Household · Settle" };
 
 /**
  * Where an invite link or a typed code lands (0012). Reachable signed out: nobody needs an account

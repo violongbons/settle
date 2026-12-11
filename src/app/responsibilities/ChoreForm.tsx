@@ -61,7 +61,7 @@ export default function ChoreForm({
 
   return (
     <form className={`${base.card} ${base.form}`} onSubmit={submit} noValidate aria-label={initial ? "Edit chore" : "Add chore"}>
-      <h2 className={base.h2}>{initial ? "Edit chore" : "Add a chore"}</h2>
+      <h2 className={base.h2}>{initial ? "Edit Chore" : "Add a Chore"}</h2>
 
       <Field label="Chore" error={errors.title}>
         {(f) => <input {...f} value={title} maxLength={TITLE_MAX + 20} onChange={(e) => setTitle(e.target.value)} placeholder="Dishes" />}
