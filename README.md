@@ -149,7 +149,7 @@ The messages below are what you see while running `npm run dev`. A production bu
 
 ### Tests
 
-`node --import ./tests/setup.mjs --test tests/*.test.ts` runs the acceptance-criteria tests in `tests/` (no database needed). `npm run lint` checks the code. The SQL scripts in `supabase/dev/` (`rls-check.sql`, `chores-check.sql`, `bills-check.sql`, `docs-check.sql` and `join-check.sql`) check the database security rules: sign in and add a second member to your household first, then run each one in the SQL Editor. Every line of their output should say PASS.
+`npm test` runs the acceptance-criteria tests in `tests/`, grouped by backlog story (no database or `.env.local` needed). `npm run lint` checks the code. The SQL scripts in `supabase/dev/` (`rls-check.sql`, `chores-check.sql`, `bills-check.sql`, `docs-check.sql` and `join-check.sql`) check the database security rules: sign in and add a second member to your household first, then run each one in the SQL Editor. Every line of their output should say PASS.
 
 ### Sample data (optional)
 

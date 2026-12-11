@@ -31,6 +31,9 @@ registerHooks({
       const fail = "() => { throw new Error('Tests must not open a real Supabase connection.'); }";
       return { format: "module", shortCircuit: true, source: `export const createBrowserClient = ${fail};\nexport const createServerClient = ${fail};\n` };
     }
+    // The app's .ts files are ES modules; saying so up front skips Node's "MODULE_TYPELESS_PACKAGE_JSON" warning
+    // without setting "type": "module" in package.json, which would change how Next.js loads its config files.
+    if (url.startsWith("file:") && /\.ts$/.test(url)) return nextLoad(url, { ...context, format: "module-typescript" });
     return nextLoad(url, context);
   },
 });
