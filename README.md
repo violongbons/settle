@@ -174,15 +174,18 @@ The messages below are what you see while running `npm run dev`. A production bu
 | Milestone | Scope | Status |
 | --- | --- | --- |
 | CP-M1 | Concept brief and project structure | Done |
-| _TBD_ | _TBD_ | _Planned_ |
+| CP-M2 | Research interview, PRD, backlog with acceptance criteria, design prototypes | Done |
+| CP-M3 | Architecture, stack decision (0001), local Next.js + Supabase setup | Done |
+| CP-M4 | v1 build: all MVP stories in PRD 6.1, with tests and decision records 0002–0006 | Done |
+| v1.1+ | Deferred features in [PRD 6.2](docs/02-prd.md): push notifications, chat, advanced settings, custom conventions | Planned |
 
 ## Author
 
-[Your name]
+[violongbons](https://github.com/violongbons)
 
 ## License
 
-TBD.
+No license: all rights reserved. This is a class project and isn't open for reuse.
 
 ## Project docs
 
