@@ -23,6 +23,8 @@ export type Expense = {
   amountCents: number;
   /** Explicit participants. When omitted, everyone not exempt from the category shares it. */
   splitAmong?: string[];
+  /** Added by marking a bill paid (pay_bill, 0010). Only used to label it; it counts like any other expense. */
+  fromBill?: boolean;
 };
 
 /** Member is exempt from this one category only. */
@@ -56,6 +58,8 @@ export type Ledger = {
   exemptions: Exemption[];
   /** Settled payments. Absent on older saved ledgers, which means none. */
   payments?: Payment[];
+  /** True when the bill payments couldn't be read, so expenses from bills show without their label. */
+  billLabelsMissing?: boolean;
 };
 
 export type PersonTotals = {

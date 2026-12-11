@@ -1,11 +1,12 @@
 import { Suspense } from "react";
+import { configHint } from "@/lib/supabase/env";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getDocsBoard } from "@/lib/docs/data";
 import base from "../settlement/settlement.module.css";
 import DocumentsApp from "./DocumentsApp";
 
-export const metadata = { title: "Notes & documents · Settle" };
+export const metadata = { title: "Notes & Documents · Settle" };
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -15,7 +16,7 @@ export default function DocumentsPage({ searchParams }: { searchParams: SearchPa
       <Link href="/" className={base.back}>
         ← Home
       </Link>
-      <h1 className={base.title}>Notes &amp; documents</h1>
+      <h1 className={base.title}>Notes &amp; Documents</h1>
       <Suspense
         fallback={
           <p className={base.meta} role="status">
@@ -38,7 +39,7 @@ async function DocumentsContent({ searchParams }: { searchParams: SearchParams }
       <div className={`${base.state} ${base.error}`} role="alert" data-state="load-error">
         <span className={base.stateLabel}>Couldn&apos;t load notes and documents</span>
         {result.message}{" "}
-        {result.config ? "Check that .env.local has your Supabase URL and key, then stop and restart npm run dev." : "Reload to try again."}
+        {result.config ? configHint() : "Reload to try again."}
       </div>
     );
   }

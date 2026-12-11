@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { safeNext } from "@/lib/supabase/env";
+import { safeNext, errorText, forUsers } from "@/lib/supabase/env";
 import { getSignedInUser } from "@/lib/supabase/server";
 import LoginForm from "./LoginForm";
 import styles from "./login.module.css";
 
-export const metadata = { title: "Sign in · Settle" };
+export const metadata = { title: "Sign In · Settle" };
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -37,7 +37,7 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
   try {
     signedIn = !!(await getSignedInUser());
   } catch (e) {
-    configError = e instanceof Error ? e.message : "Couldn't reach Supabase.";
+    configError = errorText(e, "Settle can't reach its sign-in service right now. Try again in a few minutes.");
   }
   // Outside the try: redirect() works by throwing.
   if (signedIn) redirect(next);
@@ -45,7 +45,7 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
   if (configError) {
     return (
       <div className={`${styles.state} ${styles.error}`} role="alert" data-state="config-error">
-        <span className={styles.stateLabel}>Sign-in isn&apos;t set up</span>
+        <span className={styles.stateLabel}>{forUsers("Sign-in isn't working", "Sign-in isn't set up")}</span>
         {configError}
       </div>
     );

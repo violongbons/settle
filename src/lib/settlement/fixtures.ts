@@ -51,7 +51,8 @@ const fullSeed: Omit<Ledger, "expenses"> & { expenses: SeedExpense[] } = {
     { id: "rent-07", title: "Rent (07/01)", date: "2026-07-01", category: "rent", payerId: "devon", amountCents: 240000 },
     { id: "rent-08", title: "Rent (08/01)", date: "2026-08-01", category: "rent", payerId: "sam", amountCents: 240000 },
     { id: "rent-09", title: "Rent (09/01)", date: "2026-09-01", category: "rent", payerId: "you", amountCents: 240000 },
-    ...monthly("net", "Internet", "internet", "priya", 5, [6400, 6400, 6400, 6400, 6400]),
+    // Internet is paid through Bills, so these carry the bill label.
+    ...monthly("net", "Internet", "internet", "priya", 5, [6400, 6400, 6400, 6400, 6400]).map((e) => ({ ...e, fromBill: true })),
     ...monthly("util", "Utilities", "utilities", "sam", 10, [14230, 12875, 15120, 17490, 13310]),
     ...monthly("stream", "Streaming", "streaming", "devon", 12, [1500, 1500, 1500, 1500, 1500]),
     ...monthly("groc", "Groceries", "groceries", "priya", 18, [21850, 19740, 23015, 20460, 22190]),

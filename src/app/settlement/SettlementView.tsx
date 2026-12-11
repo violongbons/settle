@@ -17,6 +17,7 @@ export default function SettlementView({
   totals,
   transfers,
   monthsCovered,
+  billPayments,
   onSettle,
   onForgive,
 }: {
@@ -25,6 +26,8 @@ export default function SettlementView({
   totals: PersonTotals[];
   transfers: Transfer[];
   monthsCovered: number;
+  /** Expenses that came from marking a bill paid. They're already in the totals; this just says so. */
+  billPayments: number;
   onSettle: (t: Transfer) => Promise<Outcome>;
   onForgive: (t: Transfer) => Promise<Outcome>;
 }) {
@@ -42,7 +45,8 @@ export default function SettlementView({
   return (
     <>
       <p className={styles.meta}>
-        Based on {monthsCovered} months of shared expenses and exemptions.
+        Based on {monthsCovered} months of shared expenses
+        {billPayments > 0 && ` (including ${billPayments} paid bill${billPayments === 1 ? "" : "s"})`} and exemptions.
       </p>
 
       <section className={styles.card} aria-label="Paid versus owed">
@@ -72,7 +76,7 @@ export default function SettlementView({
       </section>
 
       <section className={styles.card} aria-label="Who owes who">
-        <h2 className={styles.h2}>Who owes who</h2>
+        <h2 className={styles.h2}>Who Owes Who</h2>
         <ul className={styles.list}>
           {transfers.map((t) => (
             <li key={`${t.fromId}-${t.toId}`} className={styles.row}>

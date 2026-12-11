@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "../supabase/client";
-import { isConfigProblem } from "../supabase/env";
+import { errorText, forUsers, isConfigProblem } from "../supabase/env";
 import { failed, type WriteResult } from "../supabase/writes";
 import { isCode, normalizeCode } from "./codes";
 import type { Category, Expense, Ledger, Payment, Role } from "./types";
@@ -106,9 +106,14 @@ export async function loadLedger(getDb: () => SupabaseClient | Promise<SupabaseC
       db.from("settlements").select("*").eq("household_id", household.id).order("created_at"),
     ]);
     if (settlements.error?.code === "PGRST205") {
-      throw new Error("The settlements table is missing. Run supabase/migrations/0002_settlements.sql in the Supabase SQL editor.");
+      throw new Error(forUsers("Settle isn't fully set up yet. Try again later.", "The settlements table is missing. Run supabase/migrations/0002_settlements.sql in the Supabase SQL editor."));
     }
     for (const r of [members, expenses, exemptions, settlements]) if (r.error) throw r.error;
+
+    // Which expenses came from marking a bill paid. Only a label, so a failure here doesn't stop the
+    // ledger loading; the expense list says the labels are missing instead.
+    const billPayments = await db.from("bill_payments").select("expense_id").eq("household_id", household.id).not("expense_id", "is", null);
+    const fromBill = new Set(billPayments.error ? [] : (billPayments.data as { expense_id: string }[]).map((r) => r.expense_id));
 
     const memberIds = new Set(members.data!.map((m) => m.id));
     return {
@@ -119,15 +124,16 @@ export async function loadLedger(getDb: () => SupabaseClient | Promise<SupabaseC
         viewerId: me.id,
         // user_id is reduced to "joined" so other people's account ids never reach the page.
         members: members.data!.map((m) => ({ id: m.id, name: m.name, role: m.role as Role, joined: m.user_id !== null })),
-        expenses: (expenses.data as ExpenseRow[]).map(fromRow),
+        expenses: (expenses.data as ExpenseRow[]).map((r) => ({ ...fromRow(r), ...(fromBill.has(r.id) ? { fromBill: true } : {}) })),
         exemptions: exemptions
           .data!.filter((x) => memberIds.has(x.member_id))
           .map((x) => ({ memberId: x.member_id, category: x.category as Category })),
         payments: (settlements.data as SettlementRow[]).map(paymentFromRow),
+        ...(billPayments.error ? { billLabelsMissing: true } : {}),
       },
     };
   } catch (e) {
-    const message = (e as { message?: string })?.message || "Couldn't reach the database.";
+    const message = errorText(e, "Something went wrong on Settle's end.");
     return { status: "error", message, config: isConfigProblem(e) };
   }
 }
@@ -163,7 +169,7 @@ export async function insertPayment(householdId: string, p: Omit<Payment, "id">)
     const what = p.kind === "forgiven" ? "save the forgiven balance" : "save the payment";
     // PostgREST's "column not found": the kind column comes from 0007.
     if ((err as { code?: string })?.code === "PGRST204") {
-      return { ok: false, error: `Couldn't ${what}: run supabase/migrations/0007_forgiveness.sql in the Supabase SQL editor first.` };
+      return { ok: false, error: `Couldn't ${what}: ${forUsers("Settle isn't fully set up yet. Try again later.", `run supabase/migrations/0007_forgiveness.sql in the Supabase SQL editor first.`)}` };
     }
     return failed(what, err);
   }
@@ -228,7 +234,7 @@ function householdError(what: string, e: unknown, migration = "0003_membership.s
   if (err?.hint && HOUSEHOLD_ERRORS[err.hint]) return { ok: false, error: HOUSEHOLD_ERRORS[err.hint] };
   // PostgREST's "function not found": the migration hasn't been run on this project.
   if (err?.code === "PGRST202") {
-    return { ok: false, error: `Couldn't ${what}: run supabase/migrations/${migration} in the Supabase SQL editor first.` };
+    return { ok: false, error: `Couldn't ${what}: ${forUsers("Settle isn't fully set up yet. Try again later.", `run supabase/migrations/${migration} in the Supabase SQL editor first.`)}` };
   }
   return failed(what, e);
 }
@@ -395,7 +401,10 @@ function joinError(what: string, err: unknown): { ok: false; error: string } {
     return {
       ok: false,
       error:
-        "Joining with a code isn't switched on for this Settle project yet. Whoever set it up needs to turn on anonymous sign-ins in Supabase (see the README).",
+        forUsers(
+          "Joining with a code isn't working right now. Ask your household to try again later.",
+          "Joining with a code isn't switched on for this Settle project yet. Whoever set it up needs to turn on anonymous sign-ins in Supabase (see the README).",
+        ),
     };
   }
   if (e?.code === "over_request_rate_limit") {

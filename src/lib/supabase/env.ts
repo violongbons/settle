@@ -29,6 +29,28 @@ export function isConfigProblem(e: unknown): boolean {
   return /fetch failed|failed to fetch|invalid api key|ENOTFOUND|ECONNREFUSED/i.test(message);
 }
 
+/**
+ * Setup problems (missing env values, migrations not run) can only be fixed by whoever runs Settle.
+ * In development, show the fix; in production, people using Settle get plain wording instead.
+ */
+export function forUsers(userText: string, devText: string): string {
+  return process.env.NODE_ENV === "production" ? userText : devText;
+}
+
+/** Raw error text helps while developing; people using Settle get `fallback` instead. */
+export function errorText(e: unknown, fallback: string): string {
+  const raw = (e as { message?: string })?.message;
+  return raw ? forUsers(fallback, raw) : fallback;
+}
+
+/** Shown after a load error when the cause is setup (see isConfigProblem), not the data. */
+export function configHint(): string {
+  return forUsers(
+    "Try again in a few minutes.",
+    "Check that .env.local has your Supabase URL and key, then stop and restart npm run dev.",
+  );
+}
+
 /** Only same-site paths, so ?next= can't send someone to another site after sign-in. */
 export function safeNext(next: string | null | undefined): string {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";

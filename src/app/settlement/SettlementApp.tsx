@@ -142,7 +142,6 @@ function RemoteApp({ seed }: { seed: Ledger }) {
             }
           : null
       }
-      note="Changes are saved to the shared database; other people's changes appear when you return to this tab."
     />
   );
 }
@@ -157,7 +156,7 @@ function Settlement({
   ledger: Ledger;
   persist: Persist;
   notice: Notice | null;
-  note: string;
+  note?: string;
   onReset?: () => void;
 }) {
   // Signed in: you are your own member. Fixtures have no account, so they keep a demo-user picker.
@@ -226,7 +225,7 @@ function Settlement({
             </select>
           </label>
         )}
-        <span className={styles.note}>{note}</span>
+        {note && <span className={styles.note}>{note}</span>}
       </div>
 
       {notice && (
@@ -266,6 +265,7 @@ function Settlement({
             totals={result.totals}
             transfers={result.transfers}
             monthsCovered={result.monthsCovered}
+            billPayments={ledger.expenses.filter((e) => e.fromBill).length}
             onSettle={settle}
             onForgive={forgive}
           />

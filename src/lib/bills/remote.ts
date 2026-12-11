@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "../supabase/client";
-import { isConfigProblem } from "../supabase/env";
+import { errorText, forUsers, isConfigProblem } from "../supabase/env";
 import { failed, type WriteResult } from "../supabase/writes";
 import type { Category, Role } from "../settlement/types";
 import type { BillFields } from "./schedule";
@@ -63,7 +63,7 @@ export type LoadResult =
   | { status: "signed-out" }
   | { status: "error"; message: string; config: boolean };
 
-const MISSING = "The bills tables are missing. Run supabase/migrations/0010_bills.sql in the Supabase SQL editor.";
+const MISSING = forUsers("Settle isn't fully set up yet. Try again later.", "The bills tables are missing. Run supabase/migrations/0010_bills.sql in the Supabase SQL editor.");
 
 /** Pass the server client from server components, or the browser client from the browser. */
 export async function loadBillBoard(getDb: () => SupabaseClient | Promise<SupabaseClient>): Promise<LoadResult> {
@@ -144,7 +144,7 @@ export async function loadBillBoard(getDb: () => SupabaseClient | Promise<Supaba
       },
     };
   } catch (e) {
-    const message = (e as { message?: string })?.message || "Couldn't reach the database.";
+    const message = errorText(e, "Something went wrong on Settle's end.");
     return { status: "error", message, config: isConfigProblem(e) };
   }
 }
@@ -165,7 +165,7 @@ function billError(what: string, e: unknown): { ok: false; error: string } {
   if (err?.hint && BILL_ERRORS[err.hint]) return { ok: false, error: BILL_ERRORS[err.hint] };
   // Table or function not found: the migration hasn't been run on this project.
   if (err?.code === "PGRST202" || err?.code === "PGRST205") {
-    return { ok: false, error: `Couldn't ${what}: run supabase/migrations/0010_bills.sql in the Supabase SQL editor first.` };
+    return { ok: false, error: `Couldn't ${what}: ${forUsers("Settle isn't fully set up yet. Try again later.", `run supabase/migrations/0010_bills.sql in the Supabase SQL editor first.`)}` };
   }
   return failed(what, e);
 }

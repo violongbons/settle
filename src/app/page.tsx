@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { configHint } from "@/lib/supabase/env";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { calculateSettlement, computeTotals, MIN_MONTHS } from "@/lib/settlement/calculate";
@@ -49,7 +50,7 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
       <div className={`${styles.banner} ${styles.error}`} role="alert" data-state="load-error">
         <span className={styles.stateLabel}>Couldn&apos;t load your household</span>
         {result.message}{" "}
-        {result.config ? "Check that .env.local has your Supabase URL and key, then stop and restart npm run dev." : "Reload to try again."}
+        {result.config ? configHint() : "Reload to try again."}
       </div>
     );
   }
@@ -68,8 +69,9 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <header className={styles.header}>
+        <h1 className={styles.title}>Settle</h1>
         <p className={styles.eyebrow}>Household</p>
-        <h1 className={styles.title}>{ledger.householdName}</h1>
+        <h2 className={styles.householdName}>{ledger.householdName}</h2>
         <ul className={styles.chips} aria-label="Members">
           {ledger.members.map((m, i) => (
             <li key={m.id} className={`${styles.chip} ${m.joined === false ? styles.chipPending : ""}`}>
@@ -85,24 +87,36 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
             <span className={styles.chipRole}>Equal split by default</span>
           </li>
         </ul>
-        {viewerIsAdmin && ledger.householdId && invite && (
-          <>
-            <InvitePanel householdId={ledger.householdId} initial={invite} />
-            <AddMember householdId={ledger.householdId} />
-          </>
-        )}
-        {result.source === "supabase" && ledger.viewerId && (
-          <DeviceCodePanel
-            forSelf={result.anonymous ? { id: ledger.viewerId } : null}
-            others={viewerIsAdmin ? ledger.members.filter((m) => m.joined && m.id !== ledger.viewerId) : []}
-          />
+        {viewerIsAdmin && ledger.householdId && invite ? (
+          // Collapsed so the invite tools don't crowd the dashboard; open while the Admin is still alone.
+          <details className={styles.manage} open={ledger.members.length === 1} data-state="manage-roommates">
+            <summary className={styles.manageSummary}>Invite &amp; Manage Roommates</summary>
+            <div className={styles.manageBody}>
+              <InvitePanel householdId={ledger.householdId} initial={invite} />
+              <AddMember householdId={ledger.householdId} />
+              {result.source === "supabase" && ledger.viewerId && (
+                <DeviceCodePanel
+                  forSelf={result.anonymous ? { id: ledger.viewerId } : null}
+                  others={ledger.members.filter((m) => m.joined && m.id !== ledger.viewerId)}
+                />
+              )}
+            </div>
+          </details>
+        ) : (
+          result.source === "supabase" &&
+          ledger.viewerId && (
+            <DeviceCodePanel
+              forSelf={result.anonymous ? { id: ledger.viewerId } : null}
+              others={viewerIsAdmin ? ledger.members.filter((m) => m.joined && m.id !== ledger.viewerId) : []}
+            />
+          )
         )}
       </header>
 
       <TurnBanner chores={chores} />
       <BillBanner bills={bills} />
 
-      <h2 className={styles.sectionTitle}>Your household</h2>
+      <h2 className={styles.sectionTitle}>Your Household</h2>
       <ul className={styles.grid}>
         <ExpensesTile ledger={ledger} />
         <SettlementTile ledger={ledger} />
@@ -111,21 +125,8 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
         <DashboardTile title="Calendar" state="live" href="/calendar" linkText="Open calendar">
           Bill due dates, chore turns, expenses and settle-ups by month, colour-coded and filterable.
         </DashboardTile>
-        <DashboardTile title="Notes & documents" state="live" href="/documents" linkText="Open notes & documents">
+        <DashboardTile title="Notes & Documents" state="live" href="/documents" linkText="Open notes & documents">
           Lease dates, contacts and house rules as shared notes, plus PDFs like the lease itself.
-        </DashboardTile>
-        <DashboardTile title="Household conventions" state="live" label="Defaults in use">
-          Equal expense sharing with Admin and Member roles. Nothing to configure to get started;
-          exemptions are optional.
-          {ledger.exemptions.length > 0 && (
-            <>
-              {" "}
-              <strong>
-                {ledger.exemptions.length} exemption{ledger.exemptions.length === 1 ? "" : "s"}
-              </strong>{" "}
-              in effect.
-            </>
-          )}
         </DashboardTile>
       </ul>
     </>
@@ -140,7 +141,7 @@ function NoHouseholdOnDevice() {
   return (
     <section className={styles.onboard} data-state="no-household-anonymous">
       <p className={styles.eyebrow}>Welcome to Settle</p>
-      <h1 className={styles.title}>This device isn&apos;t in a household</h1>
+      <h1 className={styles.title}>This Device Isn&apos;t in a Household</h1>
       <p className={styles.meta}>
         If you moved to a new device, this one was signed out of the household. To join again, get an
         invite code or a new device code from your household.
@@ -200,19 +201,19 @@ function SettlementTile({ ledger }: { ledger: Ledger }) {
   switch (result.status) {
     case "error":
       return (
-        <DashboardTile title="Settlement summary" state="error" label="Couldn't calculate" {...link}>
+        <DashboardTile title="Settlement Summary" state="error" label="Couldn't calculate" {...link}>
           {result.message}
         </DashboardTile>
       );
     case "empty":
       return (
-        <DashboardTile title="Settlement summary" state="empty" label="Nothing to settle">
+        <DashboardTile title="Settlement Summary" state="empty" label="Nothing to settle">
           Once there are shared expenses, who owes whom will show up here.
         </DashboardTile>
       );
     case "insufficient-history":
       return (
-        <DashboardTile title="Settlement summary" state="warn" label="Not enough history" {...link}>
+        <DashboardTile title="Settlement Summary" state="warn" label="Not enough history" {...link}>
           {result.weeksCovered} week{result.weeksCovered === 1 ? "" : "s"} of expenses so far. A
           final summary needs at least {MIN_MONTHS} months.
         </DashboardTile>
@@ -220,7 +221,7 @@ function SettlementTile({ ledger }: { ledger: Ledger }) {
     case "ok": {
       const open = result.transfers.length;
       return (
-        <DashboardTile title="Settlement summary" state="live" label={open === 0 ? "All square" : "Balances open"} {...link}>
+        <DashboardTile title="Settlement Summary" state="live" label={open === 0 ? "All square" : "Balances open"} {...link}>
           {open === 0
             ? "Nobody owes anybody right now."
             : `${open} payment${open === 1 ? "" : "s"} to settle across ${result.monthsCovered} months of expenses.`}
@@ -313,7 +314,7 @@ function BillsTile({ bills }: { bills: BillSource }) {
 
   if (bills.status === "error") {
     return (
-      <DashboardTile title="Bills & subscriptions" state="error" label="Couldn't load bills" {...link}>
+      <DashboardTile title="Bills & Subscriptions" state="error" label="Couldn't load bills" {...link}>
         {bills.message}
       </DashboardTile>
     );
@@ -321,7 +322,7 @@ function BillsTile({ bills }: { bills: BillSource }) {
   const open = bills.status === "ok" ? bills.board.bills.filter((b) => !b.paidOn) : [];
   if (bills.status !== "ok" || open.length === 0) {
     return (
-      <DashboardTile title="Bills & subscriptions" state="empty" label="No bills yet" href="/bills" linkText="Add a bill">
+      <DashboardTile title="Bills & Subscriptions" state="empty" label="No bills yet" href="/bills" linkText="Add a bill">
         Add rent, utilities or subscriptions and the next due dates (and anything overdue) will
         show up here.
       </DashboardTile>
@@ -332,7 +333,7 @@ function BillsTile({ bills }: { bills: BillSource }) {
   const shown = [...open].sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 3);
   const overdue = open.some((b) => billStatus(b, today) === "overdue");
   return (
-    <DashboardTile title="Bills & subscriptions" state={overdue ? "warn" : "live"} label={overdue ? "Something's overdue" : undefined} {...link}>
+    <DashboardTile title="Bills & Subscriptions" state={overdue ? "warn" : "live"} label={overdue ? "Something's overdue" : undefined} {...link}>
       <ul className={styles.rows}>
         {shown.map((b) => (
           <li key={b.id} className={styles.row}>

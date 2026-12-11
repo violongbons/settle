@@ -60,7 +60,7 @@ export default function BillForm({
 
   return (
     <form className={`${base.card} ${base.form}`} onSubmit={submit} noValidate aria-label={initial ? "Edit bill" : "Add bill"}>
-      <h2 className={base.h2}>{initial ? "Edit bill" : "Add a bill"}</h2>
+      <h2 className={base.h2}>{initial ? "Edit Bill" : "Add a Bill"}</h2>
 
       <Field label="Bill" error={errors.title}>
         {(f) => <input {...f} value={title} maxLength={TITLE_MAX + 20} onChange={(e) => setTitle(e.target.value)} placeholder="Internet" />}

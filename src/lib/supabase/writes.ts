@@ -1,3 +1,5 @@
+import { errorText } from "./env";
+
 // Shared by the files that write to Supabase (settlement/remote.ts, chores/remote.ts).
 
 export type WriteResult<T = void> = { ok: true; value: T } | { ok: false; error: string };
@@ -10,6 +12,6 @@ export const failed = (what: string, e: unknown): { ok: false; error: string } =
   }
   return {
     ok: false,
-    error: `Couldn't ${what}: ${e instanceof Error ? e.message : (e as { message?: string })?.message ?? "unknown error"}`,
+    error: `Couldn't ${what}: ${errorText(e, "something went wrong on Settle's end. Try again in a few minutes.")}`,
   };
 };

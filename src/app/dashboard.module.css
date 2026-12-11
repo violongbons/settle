@@ -6,8 +6,8 @@
   --door: #3b5a6b;
   --ok: #4f6c47;
   --ok-soft: #e4ebdf;
-  --warn: #a3621c;
-  --warn-soft: #f3e6d4;
+  --warn: #23784a;
+  --warn-soft: #dbefe2;
   --crit: #8a362f;
   --crit-soft: #f1e0dc;
 
@@ -27,8 +27,8 @@
     --door: #7fb0c9;
     --ok: #93b587;
     --ok-soft: #2c3327;
-    --warn: #dba054;
-    --warn-soft: #3a2c1a;
+    --warn: #5cc98c;
+    --warn-soft: #1b3527;
     --crit: #d9796c;
     --crit-soft: #3a2420;
   }
@@ -47,6 +47,11 @@
 .title {
   font-size: 28px;
   margin: 4px 0 12px;
+}
+
+.householdName {
+  font-size: 20px;
+  margin: 2px 0 12px;
 }
 
 .chips {
@@ -241,6 +246,66 @@
 .fieldError {
   color: var(--crit);
   font-size: 13px;
+}
+
+/* Admin's invite tools, collapsed by default */
+.manage {
+  margin-top: 16px;
+  max-width: 560px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.manageSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--door);
+  cursor: pointer;
+  list-style: none;
+}
+
+.manageSummary::-webkit-details-marker {
+  display: none;
+}
+
+.manageSummary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.manage[open] > .manageSummary::before {
+  transform: rotate(45deg);
+}
+
+.manageSummary:focus-visible {
+  outline: 2px solid var(--door);
+  outline-offset: 2px;
+}
+
+.manageBody {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.manageBody > .invite:first-child {
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manageSummary::before {
+    transition: none;
+  }
 }
 
 .formActions {

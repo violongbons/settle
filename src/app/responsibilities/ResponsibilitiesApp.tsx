@@ -208,7 +208,6 @@ function RemoteApp({ seed, today }: { seed: ChoreBoard; today: string }) {
             }
           : null
       }
-      note="Changes are saved for the whole household; other people's changes appear when you return to this tab."
     />
   );
 }
@@ -226,7 +225,7 @@ function Board({
   today: string;
   store: Store;
   notice: Notice | null;
-  note: string;
+  note?: string;
 }) {
   // Signed in: you are your own member. Fixtures have no account, so they keep a demo-user picker.
   const [pickedId, setPickedId] = useState(board.members[0]?.id ?? "");
@@ -309,7 +308,7 @@ function Board({
             </select>
           </label>
         )}
-        <span className={base.note}>{note}</span>
+        {note && <span className={base.note}>{note}</span>}
       </div>
 
       {notice && (
@@ -322,7 +321,7 @@ function Board({
       <Notifications notifications={board.notifications} onMarkRead={store.markRead} />
 
       <div className={base.sectionHead}>
-        <h2 className={base.h2}>Rotating chores</h2>
+        <h2 className={base.h2}>Rotating Chores</h2>
         {form === null && (
           <button type="button" className={`${base.btn} ${base.btnPrimary}`} onClick={() => setForm({ kind: "create" })}>
             Add a chore
@@ -359,10 +358,10 @@ function Board({
             </div>
           )}
 
-          <h2 className={`${base.h2} ${styles.sectionGap}`}>Fixed duties</h2>
+          <h2 className={`${base.h2} ${styles.sectionGap}`}>Fixed Duties</h2>
           <FixedDuties chores={fixed} {...cardProps} />
 
-          <h2 className={`${base.h2} ${styles.sectionGap}`}>Completion history</h2>
+          <h2 className={`${base.h2} ${styles.sectionGap}`}>Completion History</h2>
           <History board={board} />
         </>
       )}

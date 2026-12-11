@@ -26,7 +26,7 @@ export default function MySummary({
   const owes = totals.netCents < 0;
   return (
     <section className={styles.card} aria-label="My summary" data-testid="my-summary">
-      <h2 className={styles.h2}>Your summary</h2>
+      <h2 className={styles.h2}>Your Summary</h2>
 
       <p
         className={`${styles.headline} ${owed ? styles.pos : owes ? styles.neg : ""}`}

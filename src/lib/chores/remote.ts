@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "../supabase/client";
-import { isConfigProblem } from "../supabase/env";
+import { errorText, forUsers, isConfigProblem } from "../supabase/env";
 import { failed, type WriteResult } from "../supabase/writes";
 import type { Role } from "../settlement/types";
 import type { ChoreDraft } from "./rotation";
@@ -105,7 +105,7 @@ export async function loadChoreBoard(getDb: () => SupabaseClient | Promise<Supab
         .limit(20),
     ]);
     if (chores.error?.code === "PGRST205") {
-      throw new Error("The chores tables are missing. Run supabase/migrations/0008_chores.sql in the Supabase SQL editor.");
+      throw new Error(forUsers("Settle isn't fully set up yet. Try again later.", "The chores tables are missing. Run supabase/migrations/0008_chores.sql in the Supabase SQL editor."));
     }
     for (const r of [household, members, chores, completions, notifications]) if (r.error) throw r.error;
 
@@ -142,7 +142,7 @@ export async function loadChoreBoard(getDb: () => SupabaseClient | Promise<Supab
       },
     };
   } catch (e) {
-    const message = (e as { message?: string })?.message || "Couldn't reach the database.";
+    const message = errorText(e, "Something went wrong on Settle's end.");
     return { status: "error", message, config: isConfigProblem(e) };
   }
 }
@@ -166,7 +166,7 @@ function choreError(what: string, e: unknown, migration = "0008_chores.sql"): { 
   if (err?.hint && CHORE_ERRORS[err.hint]) return { ok: false, error: CHORE_ERRORS[err.hint] };
   // Table or function not found: the migration hasn't been run on this project.
   if (err?.code === "PGRST202" || err?.code === "PGRST205") {
-    return { ok: false, error: `Couldn't ${what}: run supabase/migrations/${migration} in the Supabase SQL editor first.` };
+    return { ok: false, error: `Couldn't ${what}: ${forUsers("Settle isn't fully set up yet. Try again later.", `run supabase/migrations/${migration} in the Supabase SQL editor first.`)}` };
   }
   return failed(what, e);
 }

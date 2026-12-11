@@ -124,17 +124,19 @@ Open http://localhost:3000. You should see a sign-in page, not a "Missing NEXT_P
 
 1. **Sign in** with your email, using the link or the code from the email.
 2. **Create a household.** You're its Admin.
-3. **Invite roommates.** Use **Add a roommate**, then make an invite code on the home page and paste the invite message into your group chat. Roommates open the link (or go to `/join` and type the code), pick their name, and press **Join without an email**.
+3. **Invite roommates.** On the home page, open **Invite & Manage Roommates** (it starts open while you're the only member). Use **Add a roommate**, then make an invite code and paste the invite message into your group chat. Roommates open the link (or go to `/join` and type the code), pick their name, and press **Join without an email**.
 
 To try it as several people on one computer, open the invite link in a private window or a separate browser profile for each roommate. If a roommate switches to another browser or phone, they use **Use Settle on another device** on the home page to get a code that moves them over.
 
 ### If something goes wrong
 
+The messages below are what you see while running `npm run dev`. A production build (`npm run build`) shows people plain wording instead, such as "Settle isn't fully set up yet. Try again later."
+
 - **The page says "Missing NEXT_PUBLIC_SUPABASE_URL…" or "isn't a web address":** `.env.local` is missing, still has the placeholders, or your values went into `.env.example` by mistake. Fix it, then **stop the app (Ctrl+C) and run `npm run dev` again.** Reloading the page isn't enough.
 - **"relation … does not exist" or other database errors:** step 3 didn't finish. Check that all twelve migrations ran, in order.
 - **"already exists" when running migrations:** they've already been run on this project. If an earlier attempt stopped partway, the simplest fix is a fresh Supabase project.
 - **Joining says it "isn't switched on":** turn on **Allow anonymous sign-ins** (step 4.1).
-- **A roommate cleared their browser or lost their phone:** they joined without an email, so an Admin uses **Help someone move to a new phone** on the home page and sends them the code.
+- **A roommate cleared their browser or lost their phone:** they joined without an email, so an Admin uses **Help someone move to a new phone** under **Invite & Manage Roommates** on the home page and sends them the code.
 - **The sign-in email never arrives:** check spam. If you've asked for several, wait, because the built-in sender's hourly limit may be used up. If the link opens an error page, recheck step 4.2.
 - **`npm: command not found`, or `npm error` lines during `npm install`:** check that `node -v` says v24.
 - **The app opened on port 3001 instead of 3000:** another copy is already running. Stop it, or add `http://localhost:3001/**` to Redirect URLs.

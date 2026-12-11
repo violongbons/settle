@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { configHint } from "@/lib/supabase/env";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getChoreBoard } from "@/lib/chores/data";
@@ -38,7 +39,7 @@ async function ResponsibilitiesContent({ searchParams }: { searchParams: SearchP
       <div className={`${base.state} ${base.error}`} role="alert" data-state="load-error">
         <span className={base.stateLabel}>Couldn&apos;t load chores</span>
         {result.message}{" "}
-        {result.config ? "Check that .env.local has your Supabase URL and key, then stop and restart npm run dev." : "Reload to try again."}
+        {result.config ? configHint() : "Reload to try again."}
       </div>
     );
   }
