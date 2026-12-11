@@ -78,17 +78,22 @@ The person who creates a household signs in with an emailed link or code. Everyo
 
 1. **Authentication → Sign In / Providers:** make sure **Email** is enabled (it is by default), and turn on **Allow anonymous sign-ins**. That setting lets roommates join without an email. If it's off, joining says it isn't switched on.
 2. **Authentication → URL Configuration:** set **Site URL** to `http://localhost:3000`, and add `http://localhost:3000/**` under **Redirect URLs**.
-3. **Authentication → Emails:** open the **Magic Link** template, replace the message body with this, and save:
+That's all sign-in needs. Supabase's default sign-in email works as is: open its link **in the same browser where you asked for it** and you're signed in. It has no code to type, so ignore the code box on the sign-in page and use the link.
+
+Supabase's built-in email sender only delivers to the email addresses of your Supabase account and its team members, and only a few per hour, so sign in with the address you use for Supabase. Only household creators get emails (roommates join with a code), so that's enough for trying it out.
+
+#### Optional: a better sign-in email
+
+Supabase only lets you edit email templates once you've set up your own email sender, so skip this unless you have one. A custom template makes the link work in any browser and adds a code to type, which helps on phones, where an installed app opens email links in the browser instead of the app.
+
+1. **Authentication → Emails → SMTP Settings:** set up your own sender. Resend's free plan works without a domain: its `onboarding@resend.dev` sender only delivers to the email address of your Resend account, so sign in to Settle with that address. This also lifts the hourly email limit.
+2. **Authentication → Emails:** open the **Magic Link** template, replace the message body with this, and save:
    ```html
    <h2>Sign in to Settle</h2>
    <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Sign in</a></p>
    <p>Or enter this code: <strong>{{ .Token }}</strong></p>
    ```
    Then paste the same body into the **Confirm signup** template, which Supabase uses for someone's first sign-in.
-
-Step 4.3 is optional but recommended. Without it, the emailed link only works in the browser that asked for it, and there's no code to type instead.
-
-Supabase's built-in email sender only allows a few emails per hour. Only household creators get emails, so that's usually enough for trying it out. To send more, set up your own sender under **Authentication → Emails → SMTP Settings**. A sender with no verified domain, like Resend's `onboarding@resend.dev`, only delivers to its own account's address, so use that address to sign in.
 
 ### 5. Add your keys
 
@@ -122,7 +127,7 @@ If the app was already running, stop it (Ctrl+C) and run this again, because Nex
 
 Open http://localhost:3000. You should see a sign-in page, not a "Missing NEXT_PUBLIC_SUPABASE_URL" message. Then:
 
-1. **Sign in** with your email, using the link or the code from the email.
+1. **Sign in** with your email, using the link from the email (or the code, if you set up the custom template).
 2. **Create a household.** You're its Admin.
 3. **Invite roommates.** On the home page, open **Invite & Manage Roommates** (it starts open while you're the only member). Use **Add a roommate**, then make an invite code and paste the invite message into your group chat. Roommates open the link (or go to `/join` and type the code), pick their name, and press **Join without an email**.
 
@@ -137,7 +142,7 @@ The messages below are what you see while running `npm run dev`. A production bu
 - **"already exists" when running migrations:** they've already been run on this project. If an earlier attempt stopped partway, the simplest fix is a fresh Supabase project.
 - **Joining says it "isn't switched on":** turn on **Allow anonymous sign-ins** (step 4.1).
 - **A roommate cleared their browser or lost their phone:** they joined without an email, so an Admin uses **Help someone move to a new phone** under **Invite & Manage Roommates** on the home page and sends them the code.
-- **The sign-in email never arrives:** check spam. If you've asked for several, wait, because the built-in sender's hourly limit may be used up. If the link opens an error page, recheck step 4.2.
+- **The sign-in email never arrives:** check spam. If you've asked for several, wait, because the built-in sender's hourly limit may be used up. If the link opens an error page, recheck step 4.2, and open the link in the same browser where you asked for it (unless you set up the custom template).
 - **`npm: command not found`, or `npm error` lines during `npm install`:** check that `node -v` says v24.
 - **The app opened on port 3001 instead of 3000:** another copy is already running. Stop it, or add `http://localhost:3001/**` to Redirect URLs.
 

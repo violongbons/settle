@@ -1,7 +1,7 @@
 # 0006 · Roommates join with a code, no email
 
 **Date.** 2026-12-01
-**Status.** Decided. Replaces the "register first, then join" part of 0002.
+**Status.** Decided. Replaces the "register first, then join" part of 0002. Update 2026-12-11: Resend isn't required. On Supabase's built-in sender, the creator signs in with their Supabase account's address instead (the built-in sender only delivers to the project's team), with the link-only default email described in 0002.
 
 **Context.** Under 0002, everyone signs in with an emailed link or code, including people opening an invite. Sending those emails to anyone but the project owner needs a verified sending domain in Resend, and Settle won't have one: there's no plan to connect it to a domain. So the person who sets up a household could sign in, but nobody they invited could, which meant the invite flow, and every feature that needs a second real person (rotations, settling up, bill owners), couldn't actually be used.
 
