@@ -16,6 +16,22 @@ export function supabaseEnv(): { url: string; key: string } {
       "NEXT_PUBLIC_SUPABASE_URL in .env.local isn't a web address. It should look like https://yourproject.supabase.co, with no quotes or spaces. Fix it, then restart npm run dev."
     );
   }
+  // Supabase adds "auth/v1", "rest/v1" etc. itself, so a copied ".../rest/v1/" turns every request into
+  // ".../rest/v1/auth/v1/..." and Supabase answers "Invalid path specified in request URL".
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new SupabaseConfigError(
+      "NEXT_PUBLIC_SUPABASE_URL in .env.local isn't a web address. It should look like https://yourproject.supabase.co, with no quotes or spaces. Fix it, then restart npm run dev."
+    );
+  }
+  const { origin, pathname, search } = parsed;
+  if (pathname !== "/" || search) {
+    throw new SupabaseConfigError(
+      `NEXT_PUBLIC_SUPABASE_URL in .env.local has extra text after the address. Use just ${origin}, with nothing after it (remove "${pathname}${search}"), then restart npm run dev.`
+    );
+  }
   return { url, key };
 }
 

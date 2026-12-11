@@ -110,7 +110,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-publishable-key
 
 Find them in the Supabase dashboard under **Project Settings** (the gear icon at the bottom of the sidebar):
 
-- **URL:** under **Data API**.
+- **URL:** under **Data API**. Copy only the part up to `.supabase.co`, like `https://abcd1234.supabase.co`. If what you copied ends in `/rest/v1/` or anything else, delete that part.
 - **Key:** the **publishable** key under **API Keys**. The **anon** key on the *Legacy API keys* tab works too.
 
 Older dashboards show both on one **Settings → API** page. Don't put quotes or spaces around the values.
@@ -138,6 +138,7 @@ To try it as several people on one computer, open the invite link in a private w
 The messages below are what you see while running `npm run dev`. A production build (`npm run build`) shows people plain wording instead, such as "Settle isn't fully set up yet. Try again later."
 
 - **The page says "Missing NEXT_PUBLIC_SUPABASE_URL…" or "isn't a web address":** `.env.local` is missing, still has the placeholders, or your values went into `.env.example` by mistake. Fix it, then **stop the app (Ctrl+C) and run `npm run dev` again.** Reloading the page isn't enough.
+- **"Invalid path specified in request URL" when sending the sign-in email, or the page says the URL "has extra text after the address":** `NEXT_PUBLIC_SUPABASE_URL` has a path on the end, like `/rest/v1/`. Cut it back to just `https://yourproject.supabase.co`, then stop the app and run `npm run dev` again.
 - **"relation … does not exist" or other database errors:** step 3 didn't finish. Check that all twelve migrations ran, in order.
 - **"already exists" when running migrations:** they've already been run on this project. If an earlier attempt stopped partway, the simplest fix is a fresh Supabase project.
 - **Joining says it "isn't switched on":** turn on **Allow anonymous sign-ins** (step 4.1).
